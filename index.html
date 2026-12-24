@@ -1,229 +1,448 @@
-
 <!DOCTYPE html>
 <html lang="en">
- 
 <head>
- <link rel="icon" type="image/png" href="Retro Christmas Camera Badge.png">
-<link rel="apple-touch-icon" href="Retro Christmas Camera Badge.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#123D2B">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#151515">
-<meta name="description" content="Your pocket-sized retro film camera.">
+<meta name="description" content="SNAPMINT — your pocket-sized retro film camera and private party albums.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.svg" type="image/svg+xml">
-<title>SNAPMINT — Film Camera</title>
-
+<title>SNAPMINT — Film Camera & Parties</title>
 <style>
+:root{--bg:#151515;--panel:#25231f;--ink:#eee2c8;--muted:#a99a7c;--line:#665b47;--gold:#e8d5ae}
 *{box-sizing:border-box}
-body{
- margin:0;background:#151515;color:#eee2c8;
- font-family:Arial,sans-serif;text-align:center;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;text-align:center}
 header{padding:24px 12px 12px}
 h1{letter-spacing:7px;margin:0;font-size:27px}
-header p{font-size:11px;letter-spacing:3px;color:#a99a7c}
-main{max-width:480px;margin:auto;padding:12px}
-.camera{
- background:#25231f;border:1px solid #665b47;
- border-radius:22px;padding:14px;
-}
-.screen{
- position:relative;overflow:hidden;
- border-radius:13px;background:#080808;
- aspect-ratio:4/5;
-}
+header p{font-size:11px;letter-spacing:3px;color:var(--muted)}
+main{max-width:520px;margin:auto;padding:12px}
+.panel,.camera{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0}
+.screen{position:relative;overflow:hidden;border-radius:13px;background:#080808;aspect-ratio:4/5}
 video,canvas{width:100%;height:100%;object-fit:cover}
 video{position:absolute;inset:0}
 #preview{display:none;position:absolute;inset:0}
-.stamp{
- position:absolute;bottom:12px;left:12px;
- font-size:11px;color:white;text-shadow:0 1px 4px black;
-}
-.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:15px 0}
-button,select{
- background:#39352d;color:#f3e5c8;
- border:1px solid #8b7958;border-radius:30px;
- padding:11px 15px;font-size:12px;
-}
-button:active{transform:scale(.96)}
-.shutter{
- width:76px;height:76px;border-radius:50%;
- background:#e8d5ae;border:7px solid #a89570;
- padding:0;
-}
-.shutter:after{
- content:"";display:block;width:48px;height:48px;
- background:#28251f;border-radius:50%;margin:auto;
-}
+.stamp{position:absolute;bottom:12px;left:12px;font-size:11px;color:white;text-shadow:0 1px 4px black}
+button,input{font:inherit}
+button{background:#39352d;color:#f3e5c8;border:1px solid #8b7958;border-radius:30px;padding:11px 15px;font-size:12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active{transform:scale(.97)}
+input{width:100%;background:#171613;color:var(--ink);border:1px solid #8b7958;border-radius:12px;padding:13px;margin:6px 0}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:13px 0}
+.shutter{width:76px;height:76px;border-radius:50%;background:var(--gold);border:7px solid #a89570;padding:0}
+.shutter:after{content:"";display:block;width:48px;height:48px;background:#28251f;border-radius:50%;margin:auto}
 .counter{font-size:12px;letter-spacing:2px;margin:12px}
 .filters{display:flex;gap:7px;overflow-x:auto;padding:8px}
 .filters button{white-space:nowrap}
 .active{background:#d8c39a;color:#171511}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.status{min-height:22px;font-size:12px;color:#d8c39a;margin:8px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.album img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#111}
+.photo{background:#191815;padding:6px;border-radius:12px}
+.passlist{display:grid;gap:8px;text-align:left;margin-top:12px}
+.passrow{background:#191815;border:1px solid #514938;border-radius:12px;padding:10px;font-size:11px;overflow-wrap:anywhere}
+.passrow button{margin-top:7px}
+.passcode{font-size:17px;letter-spacing:2px;color:#f0d9a8;overflow-wrap:anywhere}
 footer{padding:22px;color:#857b68;font-size:10px;letter-spacing:2px}
+h2{font-size:15px;letter-spacing:2px}
+hr{border:0;border-top:1px solid #514938;margin:16px 0}
 </style>
 </head>
-
 <body>
-<header>
-<h1>SNAPMINT</h1>
-<p>YOUR POCKET FILM CAMERA</p>
-</header>
-
+<header><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
 <main>
-<div class="camera">
-<div class="screen">
-<video id="video" autoplay playsinline muted></video>
-<canvas id="preview"></canvas>
-<div class="stamp" id="stamp">SNAPMINT • 2026</div>
-</div>
+  <section class="camera">
+    <div class="screen">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="preview"></canvas>
+      <div class="stamp" id="stamp">SNAPMINT • 2026</div>
+    </div>
+    <div class="counter">FRAME <span id="count">00</span> / 36</div>
+    <div class="controls">
+      <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button>
+    </div>
+    <div class="filters">
+      <button class="active" data-filter="none">Original</button>
+      <button data-filter="sepia(0.65)">Vintage</button>
+      <button data-filter="sepia(0.25) saturate(1.5)">Warm</button>
+      <button data-filter="grayscale(1)">Mono</button>
+      <button data-filter="contrast(.8) brightness(1.15)">Faded</button>
+      <button data-filter="ticket">Ticket</button>
+    </div>
+    <div class="controls"><button class="shutter" id="capture" aria-label="Take photo"></button></div>
+    <div class="controls"><button id="download" disabled>SAVE PHOTO</button><button id="sharePhoto" disabled>ADD TO PARTY ALBUM</button></div>
+    <p class="small">Your personal camera roll is stored on this device. Party uploads are shared with party members.</p>
+  </section>
 
-<div class="counter">FRAME <span id="count">00</span> / 36</div>
+  <section class="panel">
+    <h2>SNAPMINT PARTIES</h2>
+    <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party.</p>
+    <div class="controls"><button id="createTab" class="active">CREATE PARTY</button><button id="joinTab">JOIN PARTY</button></div>
+    <div id="createPane">
+      <input id="partyName" maxlength="60" placeholder="Party name">
+      <button id="createParty">CREATE PRIVATE PARTY</button>
+    </div>
+    <div id="joinPane" class="hidden">
+      <input id="inviteCode" maxlength="20" placeholder="INVITE CODE">
+      <input id="displayName" maxlength="30" placeholder="Your display name">
+      <button id="joinParty">JOIN PARTY</button>
+    </div>
+    <div id="partyInfo" class="hidden">
+      <hr>
+      <p class="small">CURRENT PARTY</p>
+      <h2 id="currentPartyName">—</h2>
+      <p>INVITE CODE: <strong id="currentInvite">—</strong></p>
+      <div class="controls"><button id="copyInvite">COPY INVITE CODE</button><button id="refreshAlbum">REFRESH ALBUM</button><button id="leaveParty">LEAVE VIEW</button></div>
+      <div id="album" class="album"></div>
+    </div>
+    <div id="partyStatus" class="status" role="status"></div>
+  </section>
 
-<div class="controls">
-<button id="switch">FLIP CAMERA</button>
-<button id="roll">NEW ROLL</button>
-</div>
+  <section class="panel" id="passesPanel">
+    <h2>SNAPMINT PASSES</h2>
+    <p class="small" id="entitlementStatus">Sign in to check your photo access.</p>
+    <input id="redeemCode" maxlength="40" placeholder="ENTER ADMIN PASS CODE">
+    <button id="redeemPass">REDEEM ADMIN PASS</button>
+    <div id="passStatus" class="status" role="status"></div>
+  </section>
 
-<div class="filters">
-<button class="active" data-filter="none">Original</button>
-<button data-filter="sepia(0.65)">Vintage</button>
-<button data-filter="sepia(0.25) saturate(1.5)">Warm</button>
-<button data-filter="grayscale(1)">Mono</button>
-<button data-filter="contrast(.8) brightness(1.15)">Faded</button>
-<button data-filter="ticket">Ticket</button>
-</div>
+  <section class="panel hidden" id="adminPanel">
+    <h2>OWNER CONTROL ROOM</h2>
+    <p class="small">Generate one-time passes, review redemptions and revoke access.</p>
+    <button id="createPass">GENERATE ADMIN PASS</button>
+    <div id="newPass" class="passcode"></div>
+    <div class="controls"><button id="copyPass" disabled>COPY PASS</button><button id="refreshPasses">REFRESH PASSES</button></div>
+    <div id="passList" class="passlist"></div>
+    <div id="adminStatus" class="status" role="status"></div>
+  </section>
 
-<div class="controls">
-<button class="shutter" id="capture" aria-label="Take photo"></button>
-</div>
-
-<div class="controls">
-<button id="download">SAVE PHOTO</button>
-</div>
-</div>
+  <div id="appStatus" class="status" role="status">Starting SNAPMINT…</div>
 </main>
-
 <footer>ONE ROLL • 36 MEMORIES • SNAPMINT</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const video=document.querySelector("#video");
-const canvas=document.querySelector("#preview");
-const ctx=canvas.getContext("2d");
-const count=document.querySelector("#count");
-const stamp=document.querySelector("#stamp");
+(() => {
+  "use strict";
 
-let facing="environment";
-let stream=null;
-let filter="none";
-let shots=Number(localStorage.getItem("snapmintShots")||0);
-let lastPhoto=null;
+  // SNAPMINT public client configuration. Never put a secret/service-role key here.
+  const SUPABASE_URL = "https://rlimchondwubnmamsbmx.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_itIEyYhS-FQCjKMrtpNGrQ_67K8Xay_";
+  const BUCKET = "snap-mint";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-count.textContent=String(shots).padStart(2,"0");
+  const $ = (id) => document.getElementById(id);
+  const video = $("video"), canvas = $("preview"), ctx = canvas.getContext("2d");
+  const count = $("count"), stamp = $("stamp");
+  let facing = "environment", stream = null, filter = "none", lastPhotoBlob = null;
+  let shots = Number(localStorage.getItem("snapmintShots") || 0);
+  let currentParty = null, currentInvite = null, currentPartyName = null;
+  count.textContent = String(shots).padStart(2,"0");
 
-async function startCamera(){
- if(stream) stream.getTracks().forEach(t=>t.stop());
- try{
-  stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:facing},audio:false
+  function status(message, target="appStatus") { $(target).textContent = message; }
+  function safeName(s) { return String(s || "").replace(/[<>&"]/g, ""); }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      status("Camera needs HTTPS and a supported browser."); return;
+    }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+      video.srcObject = stream;
+      await video.play();
+      status("Camera ready.");
+    } catch (e) {
+      status("Camera unavailable. Allow camera permission and open SNAPMINT over HTTPS.");
+    }
+  }
+
+  $("switch").onclick = () => {
+    facing = facing === "environment" ? "user" : "environment";
+    startCamera();
+  };
+
+  $("roll").onclick = () => {
+    shots = 0;
+    localStorage.setItem("snapmintShots","0");
+    count.textContent = "00";
+    lastPhotoBlob = null;
+    canvas.style.display = "none";
+    video.style.display = "block";
+    $("download").disabled = true;
+    $("sharePhoto").disabled = true;
+    stamp.textContent = "SNAPMINT • NEW ROLL";
+  };
+
+  document.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.onclick = () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      video.style.filter = filter === "ticket" ? "none" : filter;
+    };
   });
-  video.srcObject=stream;
- }catch(e){
-  alert("Camera unavailable. Open SNAPMINT using HTTPS and allow camera permission.");
- }
-}
 
-document.querySelector("#switch").onclick=()=>{
- facing=facing==="environment"?"user":"environment";
- startCamera();
-};
+  function drawTicket(photoCtx, w, h) {
+    photoCtx.save();
+    photoCtx.fillStyle = "rgba(245,230,198,.94)";
+    photoCtx.fillRect(0,h-105,w,105);
+    photoCtx.fillStyle = "#29251e";
+    photoCtx.font = "bold 30px Arial";
+    photoCtx.fillText("SNAPMINT  •  MEMORY TICKET",28,h-61);
+    photoCtx.font = "20px Arial";
+    photoCtx.fillText(new Date().toLocaleDateString(),28,h-27);
+    photoCtx.restore();
+  }
 
-document.querySelector("#roll").onclick=()=>{
- shots=0;
- localStorage.setItem("snapmintShots",0);
- count.textContent="00";
- lastPhoto=null;
- canvas.style.display="none";
- video.style.display="block";
- stamp.textContent="SNAPMINT • NEW ROLL";
-};
+  $("capture").onclick = () => {
+    if (!stream || !video.videoWidth) { status("Wait for the camera to start."); return; }
+    if (shots >= 36) { status("Your film roll is full. Start a new roll."); return; }
+    const w = 900, h = 1200;
+    canvas.width = w; canvas.height = h;
+    ctx.save();
+    if (facing === "user") { ctx.translate(w,0); ctx.scale(-1,1); }
+    ctx.filter = filter === "ticket" ? "none" : filter;
+    ctx.drawImage(video,0,0,w,h);
+    ctx.restore();
+    ctx.filter = "none";
+    if (filter === "ticket") drawTicket(ctx,w,h);
+    lastPhotoBlob = null;
+    canvas.toBlob(blob => {
+      lastPhotoBlob = blob;
+      $("download").disabled = !blob;
+      $("sharePhoto").disabled = !blob || !currentParty;
+    }, "image/jpeg", .9);
+    canvas.style.display = "block";
+    video.style.display = "none";
+    shots++;
+    localStorage.setItem("snapmintShots",String(shots));
+    count.textContent = String(shots).padStart(2,"0");
+    stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
+  };
 
-document.querySelectorAll("[data-filter]").forEach(btn=>{
- btn.onclick=()=>{
-  filter=btn.dataset.filter;
-  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  video.style.filter=filter==="ticket"?"none":filter;
- };
-});
+  $("download").onclick = () => {
+    if (!lastPhotoBlob) return;
+    const url = URL.createObjectURL(lastPhotoBlob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "snapmint-" + Date.now() + ".jpg";
+    a.click(); URL.revokeObjectURL(url);
+  };
 
-document.querySelector("#capture").onclick=()=>{
- if(!stream || !video.videoWidth){
-  alert("Please wait for the camera to start.");
-  return;
- }
- if(shots>=36){
-  alert("Your film roll is full! Start a new roll.");
-  return;
- }
+  function showPartyTab(which) {
+    const create = which === "create";
+    $("createPane").classList.toggle("hidden",!create);
+    $("joinPane").classList.toggle("hidden",create);
+    $("createTab").classList.toggle("active",create);
+    $("joinTab").classList.toggle("active",!create);
+  }
+  $("createTab").onclick = () => showPartyTab("create");
+  $("joinTab").onclick = () => showPartyTab("join");
 
- const w=900,h=1200;
- canvas.width=w;canvas.height=h;
- ctx.clearRect(0,0,w,h);
+  async function ensureUser() {
+    let {data,error} = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      const result = await supabase.auth.signInAnonymously();
+      if (result.error) throw result.error;
+      data = {session:result.data.session};
+    }
+    return data.session.user;
+  }
 
- if(filter==="ticket"){
-  ctx.fillStyle="#eee1c3";
-  ctx.fillRect(0,0,w,h);
-  ctx.fillStyle="#25231f";
-  ctx.font="bold 65px Arial";
-  ctx.fillText("SNAPMINT",55,100);
-  ctx.font="25px Arial";
-  ctx.fillText("ADMIT ONE • MEMORY PASS",55,145);
-  ctx.save();
-  ctx.filter="none";
-  ctx.drawImage(video,55,190,790,760);
-  ctx.restore();
-  ctx.font="30px Arial";
-  ctx.fillText(new Date().toLocaleDateString(),55,1030);
-  ctx.font="22px Arial";
-  ctx.fillText("ONE MOMENT. ONE MEMORY.",55,1100);
- }else{
-  ctx.filter=filter;
-  const vw=video.videoWidth,vh=video.videoHeight;
-  const scale=Math.max(w/vw,h/vh);
-  const sw=w/scale,sh=h/scale;
-  const sx=(vw-sw)/2,sy=(vh-sh)/2;
-  ctx.drawImage(video,sx,sy,sw,sh,0,0,w,h);
-  ctx.filter="none";
-  ctx.fillStyle="white";
-  ctx.font="24px Arial";
-  ctx.fillText("SNAPMINT • "+new Date().toLocaleDateString(),35,1160);
- }
+  let latestPassCode = null;
 
- shots++;
- localStorage.setItem("snapmintShots",shots);
- count.textContent=String(shots).padStart(2,"0");
- lastPhoto=canvas.toDataURL("image/jpeg",.92);
- video.style.display="none";
- canvas.style.display="block";
- stamp.textContent="FRAME "+shots+" • DEVELOPED";
-};
+  async function refreshPassAccess() {
+    const {data:unlimited,error} = await supabase.rpc("has_unlimited_photos");
+    if (error) throw error;
+    $("entitlementStatus").textContent = unlimited
+      ? "UNLIMITED PHOTO ACCESS ACTIVE"
+      : "Standard access: up to 25 shared party photos. Redeem a pass for unlimited uploads.";
+    const {data:isAdmin,error:adminError} = await supabase.rpc("is_snapmint_admin");
+    if (adminError) throw adminError;
+    $("adminPanel").classList.toggle("hidden", !isAdmin);
+    if (isAdmin) await loadAdminPasses();
+  }
 
-document.querySelector("#download").onclick=()=>{
- if(!lastPhoto){alert("Take a photo first!");return;}
- const a=document.createElement("a");
- a.href=lastPhoto;
- a.download="SNAPMINT-"+Date.now()+".jpg";
- a.click();
-};
+  $("redeemPass").onclick = async () => {
+    const code = $("redeemCode").value.trim();
+    if (!code) { status("Enter an Admin Pass code.","passStatus"); return; }
+    $("redeemPass").disabled = true;
+    try {
+      await ensureUser();
+      const {error} = await supabase.rpc("redeem_admin_pass",{p_code:code});
+      if (error) throw error;
+      $("redeemCode").value = "";
+      status("Pass redeemed. Unlimited photo access is now active.","passStatus");
+      await refreshPassAccess();
+    } catch(e) { status("Could not redeem pass: " + (e.message || "Try again."),"passStatus"); }
+    finally { $("redeemPass").disabled = false; }
+  };
 
-startCamera();
+  $("createPass").onclick = async () => {
+    $("createPass").disabled = true;
+    try {
+      const {data,error} = await supabase.rpc("create_admin_pass");
+      if (error) throw error;
+      latestPassCode = data;
+      $("newPass").textContent = data;
+      $("copyPass").disabled = false;
+      status("Pass created. Copy it now; the full code is shown only once.","adminStatus");
+      await loadAdminPasses();
+    } catch(e) { status("Could not create pass: " + (e.message || "Owner access required."),"adminStatus"); }
+    finally { $("createPass").disabled = false; }
+  };
 
-// Register offline support.
-if("serviceWorker" in navigator && location.protocol.startsWith("http")){
- navigator.serviceWorker.register("./sw.js").catch(console.error);
-}
+  $("copyPass").onclick = async () => {
+    if (!latestPassCode) return;
+    try { await navigator.clipboard.writeText(latestPassCode); status("Pass copied.","adminStatus"); }
+    catch { status("Copy unavailable. Select and copy the pass above.","adminStatus"); }
+  };
+
+  async function loadAdminPasses() {
+    const {data,error} = await supabase.rpc("list_admin_passes");
+    if (error) throw error;
+    const list = $("passList");
+    list.replaceChildren();
+    if (!data?.length) { list.textContent = "No passes generated yet."; return; }
+    for (const pass of data) {
+      const row = document.createElement("div"); row.className = "passrow";
+      const state = document.createElement("div");
+      state.textContent = (pass.active ? "ACTIVE" : "REVOKED") + " • " + new Date(pass.created_at).toLocaleString();
+      const redeemed = document.createElement("div");
+      redeemed.textContent = pass.redeemed_by ? "Redeemed by account: " + pass.redeemed_by : "Not yet redeemed";
+      row.append(state,redeemed);
+      if (pass.active) {
+        const revoke = document.createElement("button"); revoke.textContent = "REVOKE PASS";
+        revoke.onclick = async () => {
+          revoke.disabled = true;
+          try {
+            const {error:revokeError} = await supabase.rpc("revoke_admin_pass",{p_pass_id:pass.pass_id});
+            if (revokeError) throw revokeError;
+            status("Pass revoked.","adminStatus");
+            await loadAdminPasses();
+            await refreshPassAccess();
+          } catch(e) { status("Could not revoke pass: " + (e.message || "Try again."),"adminStatus"); revoke.disabled = false; }
+        };
+        row.appendChild(revoke);
+      }
+      list.appendChild(row);
+    }
+  }
+
+  $("refreshPasses").onclick = async () => {
+    try { await loadAdminPasses(); status("Pass list refreshed.","adminStatus"); }
+    catch(e) { status("Could not load passes: " + (e.message || "Try again."),"adminStatus"); }
+  };
+
+  async function showParty(partyId, inviteCode, name) {
+    currentParty = partyId;
+    currentInvite = inviteCode || null;
+    currentPartyName = name || "SNAPMINT PARTY";
+    $("currentPartyName").textContent = safeName(currentPartyName);
+    $("currentInvite").textContent = currentInvite || "Hidden";
+    $("partyInfo").classList.remove("hidden");
+    $("sharePhoto").disabled = !lastPhotoBlob;
+    await loadAlbum();
+  }
+
+  $("createParty").onclick = async () => {
+    const name = $("partyName").value.trim();
+    if (!name) { status("Enter a party name.","partyStatus"); return; }
+    $("createParty").disabled = true;
+    try {
+      await ensureUser();
+      const {data,error} = await supabase.rpc("create_party",{p_name:name});
+      if (error) throw error;
+      const {data:party,error:readError} = await supabase.from("parties").select("id,name,invite_code").eq("id",data).single();
+      if (readError) throw readError;
+      await showParty(party.id,party.invite_code,party.name);
+      status("Party created! Share the invite code with your friends.","partyStatus");
+    } catch (e) {
+      status("Could not create party: " + (e.message || "Check your connection."),"partyStatus");
+    } finally { $("createParty").disabled = false; }
+  };
+
+  $("joinParty").onclick = async () => {
+    const code = $("inviteCode").value.trim();
+    const displayName = $("displayName").value.trim();
+    if (!code || !displayName) { status("Enter the invite code and your display name.","partyStatus"); return; }
+    $("joinParty").disabled = true;
+    try {
+      await ensureUser();
+      const {data,error} = await supabase.rpc("join_party",{p_code:code,p_display_name:displayName});
+      if (error) throw error;
+      const {data:party,error:readError} = await supabase.from("parties").select("id,name,invite_code").eq("id",data).single();
+      if (readError) throw readError;
+      await showParty(party.id,party.invite_code,party.name);
+      status("You're in! Welcome to the party.","partyStatus");
+    } catch (e) {
+      status("Could not join party: " + (e.message || "Check the invite code."),"partyStatus");
+    } finally { $("joinParty").disabled = false; }
+  };
+
+  async function loadAlbum() {
+    if (!currentParty) return;
+    $("album").innerHTML = "";
+    const {data:photos,error} = await supabase.from("photos")
+      .select("id,storage_path,created_at").eq("party_id",currentParty)
+      .order("created_at",{ascending:false}).limit(100);
+    if (error) { status("Album couldn't load: " + error.message,"partyStatus"); return; }
+    for (const photo of (photos || [])) {
+      const {data,error:signError} = await supabase.storage.from(BUCKET)
+        .createSignedUrl(photo.storage_path,3600);
+      if (signError) continue;
+      const card = document.createElement("div"); card.className = "photo";
+      const img = document.createElement("img"); img.loading = "lazy"; img.alt = "Party photo"; img.src = data.signedUrl;
+      card.appendChild(img); $("album").appendChild(card);
+    }
+    if (!photos?.length) $("album").textContent = "No party photos yet. Take one and add it to the album!";
+  }
+
+  $("sharePhoto").onclick = async () => {
+    if (!currentParty || !lastPhotoBlob) return;
+    $("sharePhoto").disabled = true;
+    try {
+      const user = await ensureUser();
+      const filePath = currentParty + "/" + user.id + "/" + crypto.randomUUID() + ".jpg";
+      const {error:uploadError} = await supabase.storage.from(BUCKET)
+        .upload(filePath,lastPhotoBlob,{contentType:"image/jpeg",upsert:false});
+      if (uploadError) throw uploadError;
+      const {error:rowError} = await supabase.from("photos").insert({
+        party_id:currentParty,user_id:user.id,storage_path:filePath
+      });
+      if (rowError) {
+        await supabase.storage.from(BUCKET).remove([filePath]);
+        throw rowError;
+      }
+      status("Photo added to the shared party album!","partyStatus");
+      await loadAlbum();
+    } catch (e) {
+      status("Upload failed: " + (e.message || "Try again."),"partyStatus");
+    } finally { $("sharePhoto").disabled = !lastPhotoBlob || !currentParty; }
+  };
+
+  $("copyInvite").onclick = async () => {
+    if (!currentInvite) return;
+    try { await navigator.clipboard.writeText(currentInvite); status("Invite code copied!","partyStatus"); }
+    catch { status("Your invite code is: " + currentInvite,"partyStatus"); }
+  };
+  $("refreshAlbum").onclick = loadAlbum;
+  $("leaveParty").onclick = () => {
+    currentParty = null; currentInvite = null; currentPartyName = null;
+    $("partyInfo").classList.add("hidden"); $("album").innerHTML = "";
+    $("sharePhoto").disabled = true;
+    status("You left the party view. Your membership remains saved.","partyStatus");
+  };
+
+  ensureUser().then(async () => {
+    status("Connected. Camera and parties are ready to test.");
+    try { await refreshPassAccess(); }
+    catch(e) { status("Pass system couldn't load: " + (e.message || "Check the Admin SQL setup.")); }
+  }).catch(e => status("Backend connection issue: " + (e.message || "Check Supabase settings.")));
+  startCamera();
+})();
 </script>
 </body>
 </html>
