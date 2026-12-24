@@ -2,24 +2,16 @@
 {
   "name": "SNAPMINT",
   "short_name": "SNAPMINT",
-  "description": "Your pocket-sized retro film camera",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#151515",
-  "theme_color": "#151515",
+  "background_color": "#123D2B",
+  "theme_color": "#123D2B",
   "icons": [
     {
-      "src": "icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.svg",
+      "src": "snapmint-icon-512(1).png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
