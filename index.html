@@ -135,17 +135,64 @@ input::placeholder{color:#747b85}
 footer{color:#777e88;letter-spacing:.2em}
 @media(prefers-reduced-motion:no-preference){button,.panel,.camera{transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}.panel:hover,.camera:hover{border-color:#ffffff20}}
 
+
+/* PWA install experience */
+.install-card{display:none;position:relative;overflow:hidden;margin:0 auto 14px;width:min(100% - 24px,560px);padding:17px;border:1px solid #ffffff20;border-radius:24px;background:linear-gradient(135deg,#252a31,#14171c 72%);box-shadow:0 16px 44px #0007;text-align:left}
+.install-card.visible{display:block;animation:installIn .42s cubic-bezier(.2,.8,.2,1) both}
+.install-card:before{content:"";position:absolute;width:150px;height:150px;right:-65px;top:-75px;border-radius:50%;background:radial-gradient(circle,#e0444430,transparent 70%);pointer-events:none}
+.install-top{display:flex;align-items:center;gap:12px}
+.install-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#f8f9fa,#bfc5cc);color:#17191d;font-size:23px;box-shadow:0 7px 20px #0005}
+.install-copy{min-width:0;flex:1}
+.install-title{font-size:13px;font-weight:800;letter-spacing:.06em;color:#f5f6f7}
+.install-sub{font-size:10px;color:#aeb3bb;line-height:1.5;margin-top:4px}
+.install-actions{display:flex;gap:8px;margin-top:14px}
+.install-actions button{flex:1}
+.install-actions .install-later{flex:0 0 auto;background:transparent;color:#aeb3bb}
+.install-help{display:none;color:#c2c6cd;font-size:10px;line-height:1.7;margin:12px 2px 0}
+.install-help.visible{display:block}
+@keyframes installIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.launch-mark{position:relative;isolation:isolate;animation:launchMarkIn .7s cubic-bezier(.2,.8,.2,1) both}
+.launch-mark:before,.launch-mark:after{content:"";position:absolute;inset:-8px;border:1px solid #ffffff20;border-radius:23px;animation:launchPulse 2s ease-out infinite;z-index:-1}
+.launch-mark:after{animation-delay:1s}
+.launch-mark{font-size:0!important}
+.launch-mark:before{background:linear-gradient(145deg,#f5f6f7,#aeb4bc);box-shadow:inset 0 -8px 18px #0002}
+.launch-mark .launch-lens{width:27px;height:27px;border:5px solid #272b31;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#737d88 24%,#20242a 68%);box-shadow:0 0 0 3px #59616b}
+.launch-mark .launch-flash{position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;background:#e04444;box-shadow:0 0 12px #e04444}
+.launch-word{animation:launchTextIn .7s .12s both}
+.launch-tag{animation:launchTextIn .7s .2s both}
+.launch-track{animation:launchTextIn .7s .28s both}
+@keyframes launchMarkIn{from{opacity:0;transform:translateY(8px) scale(.82) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes launchPulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.28);opacity:0}}
+@keyframes launchTextIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.install-card.visible,.launch-mark,.launch-word,.launch-tag,.launch-track,.launch-mark:before,.launch-mark:after{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="launch-screen" id="launchScreen" aria-label="SNAPMINT loading">
   <div class="launch-inner">
-    <div class="launch-mark">✳</div>
+    <div class="launch-mark" aria-hidden="true"><span class="launch-lens"></span><span class="launch-flash"></span></div>
     <div class="launch-word">SNAPMINT</div>
     <div class="launch-tag">LITTLE MOMENTS. FOREVER.</div>
     <div class="launch-track"><span></span></div>
   </div>
 </div>
+
+<section class="install-card" id="installCard" aria-label="Install SNAPMINT">
+  <div class="install-top">
+    <div class="install-icon" aria-hidden="true">◉</div>
+    <div class="install-copy">
+      <div class="install-title">TAKE SNAPMINT WITH YOU</div>
+      <div class="install-sub">Install the app for a clean, full-screen camera experience.</div>
+    </div>
+  </div>
+  <div class="install-actions">
+    <button id="installApp" class="active" type="button">INSTALL SNAPMINT</button>
+    <button id="installLater" class="install-later" type="button" aria-label="Dismiss install card">NOT NOW</button>
+  </div>
+  <div class="install-help" id="installHelp">To install: tap your browser menu, choose <strong>Add to Home screen</strong>, then confirm. On iPhone, use Share → Add to Home Screen.</div>
+</section>
+
 <header><div class="brand-mark" aria-hidden="true">✳</div><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
 <main>
   <section class="camera" id="cameraSection">
@@ -785,5 +832,64 @@ if ("serviceWorker" in navigator) {
   }, { once: true });
 }
 </script>
+
+<script>
+// Custom install prompt. It never blocks camera startup or app navigation.
+(() => {
+  const card = document.getElementById("installCard");
+  const installButton = document.getElementById("installApp");
+  const laterButton = document.getElementById("installLater");
+  const help = document.getElementById("installHelp");
+  if (!card || !installButton || !laterButton) return;
+  let installPrompt = null;
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  const showCard = () => {
+    if (!isStandalone()) card.classList.add("visible");
+  };
+  if (isStandalone()) {
+    card.remove();
+  } else {
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      showCard();
+      installButton.textContent = "INSTALL SNAPMINT";
+      help.classList.remove("visible");
+    });
+    // iOS does not expose beforeinstallprompt; show manual install steps.
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      showCard();
+      installButton.textContent = "HOW TO INSTALL";
+      help.classList.add("visible");
+    }
+  }
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) {
+      help.classList.toggle("visible");
+      return;
+    }
+    installButton.disabled = true;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") card.classList.remove("visible");
+    } catch (error) {
+      console.warn("SNAPMINT install prompt:", error);
+    } finally {
+      installPrompt = null;
+      installButton.disabled = false;
+    }
+  });
+  laterButton.addEventListener("click", () => card.classList.remove("visible"));
+  window.addEventListener("appinstalled", () => {
+    card.classList.remove("visible");
+    installPrompt = null;
+  });
+})();
+</script>
+
 </body>
 </html>
