@@ -8,60 +8,83 @@
 <link rel="manifest" href="manifest.json">
 <title>SNAPMINT — Film Camera & Parties</title>
 <style>
-:root{--bg:#151515;--panel:#25231f;--ink:#eee2c8;--muted:#a99a7c;--line:#665b47;--gold:#e8d5ae}
+:root{color-scheme:dark;--bg:#10110f;--panel:#1b1c18;--panel2:#22231e;--ink:#f3ead8;--muted:#a99d86;--line:rgba(230,211,174,.18);--gold:#e9d4aa;--gold2:#c7ad7d;--shadow:0 18px 55px rgba(0,0,0,.28)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;text-align:center}
-header{padding:24px 12px 12px}
-h1{letter-spacing:7px;margin:0;font-size:27px}
-header p{font-size:11px;letter-spacing:3px;color:var(--muted)}
-main{max-width:520px;margin:auto;padding:12px}
-.panel,.camera{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0}
-.screen{position:relative;overflow:hidden;border-radius:13px;background:#080808;aspect-ratio:4/5}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#383326 0%,#191a16 38%,var(--bg) 75%);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:.01em}
+header{padding:34px 16px 18px}
+.brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--gold2);border-radius:14px;color:var(--gold);font-size:20px;margin-bottom:12px;background:linear-gradient(145deg,#333025,#171813);box-shadow:0 8px 25px #0005}
+h1{letter-spacing:.28em;margin:0 0 7px;font-size:clamp(25px,7vw,34px);font-weight:750}
+header p{font-size:10px;letter-spacing:.25em;color:var(--muted);margin:0}
+main{width:min(100% - 24px,560px);margin:auto;padding:8px 0 30px}
+.panel,.camera{position:relative;background:linear-gradient(145deg,rgba(37,38,32,.97),rgba(25,26,22,.98));border:1px solid var(--line);border-radius:26px;padding:18px;margin:14px 0;box-shadow:var(--shadow);text-align:left}
+.camera{padding:14px}
+.section-kicker{font-size:9px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase;margin:0 0 8px}
+.screen{position:relative;overflow:hidden;border-radius:19px;background:#080907;aspect-ratio:4/5;border:1px solid #ffffff18;box-shadow:inset 0 0 0 1px #0008}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.16),transparent 20%,transparent 72%,rgba(0,0,0,.28));box-shadow:inset 0 0 0 9px rgba(0,0,0,.12)}
 video,canvas{width:100%;height:100%;object-fit:cover}
 video{position:absolute;inset:0}
 #preview{display:none;position:absolute;inset:0}
-.stamp{position:absolute;bottom:12px;left:12px;font-size:11px;color:white;text-shadow:0 1px 4px black}
+.stamp{position:absolute;z-index:2;bottom:16px;left:16px;font-size:10px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 9px #000}
 button,input{font:inherit}
-button{background:#39352d;color:#f3e5c8;border:1px solid #8b7958;border-radius:30px;padding:11px 15px;font-size:12px;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
+button{background:linear-gradient(180deg,#37372f,#282922);color:var(--ink);border:1px solid rgba(232,213,174,.25);border-radius:999px;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:.09em;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;min-height:42px}
+button:hover{border-color:var(--gold2);background:linear-gradient(180deg,#464337,#302f27)}
+button:disabled{opacity:.4;cursor:not-allowed}
 button:active{transform:scale(.97)}
-input{width:100%;background:#171613;color:var(--ink);border:1px solid #8b7958;border-radius:12px;padding:13px;margin:6px 0}
-.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:13px 0}
-.shutter{width:76px;height:76px;border-radius:50%;background:var(--gold);border:7px solid #a89570;padding:0}
-.shutter:after{content:"";display:block;width:48px;height:48px;background:#28251f;border-radius:50%;margin:auto}
-.counter{font-size:12px;letter-spacing:2px;margin:12px}
-.filters{display:flex;gap:7px;overflow-x:auto;padding:8px}
-.filters button{white-space:nowrap}
-.active{background:#d8c39a;color:#171511}
-.small{font-size:11px;color:var(--muted);line-height:1.5}
-.status{min-height:22px;font-size:12px;color:#d8c39a;margin:8px}
+input{width:100%;background:#12130f;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0;outline:none;font-size:13px}
+input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,213,174,.08)}
+input::placeholder{color:#827966}
+.controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:13px 0}
+.camera .controls button{flex:1}
+.shutter{flex:0 0 78px!important;width:78px;height:78px;min-height:78px;border-radius:50%;background:var(--gold);border:6px solid #927f5c;padding:0;box-shadow:0 0 0 5px #e8d5ae16,0 7px 20px #0008}
+.shutter:after{content:"";display:block;width:48px;height:48px;background:#26251f;border-radius:50%;margin:auto;border:2px solid #665b46}
+.counter{font-size:10px;letter-spacing:.2em;margin:14px 0 8px;color:var(--muted);text-align:center}
+.counter span{color:var(--gold);font-weight:800}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 11px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{white-space:nowrap;flex:0 0 auto;min-height:36px;padding:9px 13px;font-size:9px}
+.active{background:var(--gold)!important;color:#191912!important;border-color:var(--gold)!important}
+.small{font-size:11px;color:var(--muted);line-height:1.65;margin:10px 2px}
+.status{min-height:22px;font-size:11px;color:var(--gold);margin:10px 2px;line-height:1.5}
 .hidden{display:none!important}
 .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
-.album img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#111}
-.photo{background:#191815;padding:6px;border-radius:12px}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:16px;align-items:start}
+.photo{position:relative;background:#f4f0e7;color:#29271f;padding:8px 8px 34px;border-radius:3px;box-shadow:0 9px 22px #0006;transform:rotate(-1deg);transition:transform .2s,box-shadow .2s;min-width:0}
+.photo:nth-child(4n+2){transform:rotate(1.2deg)}.photo:nth-child(4n+3){transform:rotate(.6deg)}.photo:nth-child(4n){transform:rotate(-1.4deg)}
+.photo:hover{transform:translateY(-3px) rotate(0);box-shadow:0 14px 28px #0008}
+.photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#d8d0bf;border-radius:1px}
+.photo-caption{position:absolute;left:8px;right:8px;bottom:9px;font-family:Georgia,serif;font-size:11px;color:#3b382f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .passlist{display:grid;gap:8px;text-align:left;margin-top:12px}
-.passrow{background:#191815;border:1px solid #514938;border-radius:12px;padding:10px;font-size:11px;overflow-wrap:anywhere}
-.passrow button{margin-top:7px}
-.passcode{font-size:17px;letter-spacing:2px;color:#f0d9a8;overflow-wrap:anywhere}
-footer{padding:22px;color:#857b68;font-size:10px;letter-spacing:2px}
-h2{font-size:15px;letter-spacing:2px}
-hr{border:0;border-top:1px solid #514938;margin:16px 0}
+.passrow{background:#151611;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:11px;overflow-wrap:anywhere;line-height:1.6}
+.passrow button{margin-top:9px}
+.passcode{font-size:17px;letter-spacing:2px;color:var(--gold);overflow-wrap:anywhere;margin:12px 0}
+footer{padding:24px 12px 34px;color:#77715f;font-size:9px;letter-spacing:.24em}
+h2{font-size:14px;letter-spacing:.16em;margin:5px 0 10px;text-align:left}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#partyInfo>p{text-align:left}#partyInfo>.controls{justify-content:flex-start}
+#partyInfo>.controls button{font-size:9px;padding:10px 12px}
+#appStatus{text-align:center}
+#passesPanel,#adminPanel{border-radius:22px}
+@media(min-width:520px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}.panel,.camera{padding:20px}.camera{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
+<header><div class="brand-mark" aria-hidden="true">✳</div><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
 <main>
   <section class="camera">
+    <p class="section-kicker">01 / The camera</p>
     <div class="screen">
       <video id="video" autoplay playsinline muted></video>
       <canvas id="preview"></canvas>
       <div class="stamp" id="stamp">SNAPMINT • 2026</div>
     </div>
-    <div class="counter">FRAME <span id="count">00</span> / 36</div>
+    <div class="status" id="cameraStatus" role="status">Camera is waiting to start.</div>
     <div class="controls">
+      <button id="startCamera">START CAMERA</button>
       <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button>
     </div>
+    <div class="counter">FRAME <span id="count">00</span> / 36</div>
     <div class="filters">
       <button class="active" data-filter="none">Original</button>
       <button data-filter="sepia(0.65)">Vintage</button>
@@ -76,6 +99,7 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
   </section>
 
   <section class="panel">
+    <p class="section-kicker">02 / Shared memories</p>
     <h2>SNAPMINT PARTIES</h2>
     <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party.</p>
     <div class="controls"><button id="createTab" class="active">CREATE PARTY</button><button id="joinTab">JOIN PARTY</button></div>
@@ -100,6 +124,7 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
   </section>
 
   <section class="panel" id="passesPanel">
+    <p class="section-kicker">03 / Photo access</p>
     <h2>SNAPMINT PASSES</h2>
     <p class="small" id="entitlementStatus">Sign in to check your photo access.</p>
     <input id="redeemCode" maxlength="40" placeholder="ENTER ADMIN PASS CODE">
@@ -108,6 +133,7 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
   </section>
 
   <section class="panel hidden" id="adminPanel">
+    <p class="section-kicker">Private tools</p>
     <h2>OWNER CONTROL ROOM</h2>
     <p class="small">Generate one-time passes, review redemptions and revoke access.</p>
     <button id="createPass">GENERATE ADMIN PASS</button>
@@ -144,20 +170,51 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
   function safeName(s) { return String(s || "").replace(/[<>&"]/g, ""); }
 
   async function startCamera() {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      status("Camera needs HTTPS and a supported browser."); return;
+    const cameraStatus = $("cameraStatus");
+    const startButton = $("startCamera");
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = "Camera access needs Chrome and a secure HTTPS page. Open the GitHub Pages https:// link, not a local file or preview.";
+      return;
     }
+    startButton.disabled = true;
+    cameraStatus.textContent = "Requesting camera permission…";
     if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+      } catch (firstError) {
+        // Some Android devices do not support the preferred facingMode constraint.
+        if (firstError.name === "OverconstrainedError" || firstError.name === "NotFoundError") {
+          stream = await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+        } else {
+          throw firstError;
+        }
+      }
       video.srcObject = stream;
+      video.muted = true;
+      video.setAttribute("playsinline", "");
       await video.play();
-      status("Camera ready.");
+      cameraStatus.textContent = "Camera ready. You're all set.";
+      startButton.textContent = "CAMERA ON";
+      startButton.disabled = true;
+      video.style.display = "block";
     } catch (e) {
-      status("Camera unavailable. Allow camera permission and open SNAPMINT over HTTPS.");
+      startButton.disabled = false;
+      startButton.textContent = "TAP TO START CAMERA";
+      const messages = {
+        NotAllowedError: "Camera permission is blocked. In Chrome, tap the site icon beside the address → Permissions → Camera → Allow, then reload.",
+        NotFoundError: "No camera was found on this device.",
+        NotReadableError: "The camera is busy in another app. Close other camera apps and try again.",
+        SecurityError: "Camera access is blocked by browser security. Open the HTTPS site in Chrome.",
+        AbortError: "The camera did not start. Tap Start Camera to try again."
+      };
+      cameraStatus.textContent = messages[e.name] || ("Camera error: " + (e.message || e.name || "Unknown error") + ". Check Chrome camera permission and try again.");
+      console.error("SNAPMINT camera error:", e);
     }
   }
 
+  $("startCamera").onclick = startCamera;
   $("switch").onclick = () => {
     facing = facing === "environment" ? "user" : "environment";
     startCamera();
@@ -185,14 +242,43 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
   });
 
   function drawTicket(photoCtx, w, h) {
+    // A decorative boarding-pass-style footer baked into the captured image.
+    const top = h - 238;
     photoCtx.save();
-    photoCtx.fillStyle = "rgba(245,230,198,.94)";
-    photoCtx.fillRect(0,h-105,w,105);
-    photoCtx.fillStyle = "#29251e";
-    photoCtx.font = "bold 30px Arial";
-    photoCtx.fillText("SNAPMINT  •  MEMORY TICKET",28,h-61);
-    photoCtx.font = "20px Arial";
-    photoCtx.fillText(new Date().toLocaleDateString(),28,h-27);
+    photoCtx.fillStyle = "#f3ead8";
+    photoCtx.fillRect(0, top, w, 238);
+    photoCtx.fillStyle = "#25251f";
+    photoCtx.fillRect(0, top, w, 5);
+    photoCtx.fillStyle = "#9a835a";
+    photoCtx.font = "bold 22px Arial";
+    photoCtx.fillText("SNAPMINT  /  MEMORY AIR", 34, top + 42);
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.font = "bold 44px Arial";
+    photoCtx.fillText("GOOD TIMES", 34, top + 105);
+    photoCtx.font = "17px Arial";
+    photoCtx.fillStyle = "#71664f";
+    photoCtx.fillText("FROM  YOUR CAMERA  →  FOREVER", 36, top + 137);
+    photoCtx.setLineDash([9, 8]);
+    photoCtx.strokeStyle = "#a99a7c";
+    photoCtx.lineWidth = 2;
+    photoCtx.beginPath(); photoCtx.moveTo(30, top + 158); photoCtx.lineTo(w - 30, top + 158); photoCtx.stroke();
+    photoCtx.setLineDash([]);
+    photoCtx.font = "bold 16px Arial";
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.fillText("DATE", 36, top + 190);
+    photoCtx.fillText("SEAT", 260, top + 190);
+    photoCtx.fillText("ROLL", 440, top + 190);
+    photoCtx.font = "18px Arial";
+    photoCtx.fillText(new Date().toLocaleDateString(), 36, top + 218);
+    photoCtx.fillText("WINDOW", 260, top + 218);
+    photoCtx.fillText(String(shots + 1).padStart(2, "0") + " / 36", 440, top + 218);
+    // Small decorative barcode, not a scannable code.
+    let bx = w - 142;
+    for (let i = 0; i < 18; i++) {
+      const bw = (i % 3 === 0) ? 5 : 2;
+      photoCtx.fillRect(bx, top + 28, bw, 82);
+      bx += bw + 3;
+    }
     photoCtx.restore();
   }
 
@@ -394,8 +480,10 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
         .createSignedUrl(photo.storage_path,3600);
       if (signError) continue;
       const card = document.createElement("div"); card.className = "photo";
-      const img = document.createElement("img"); img.loading = "lazy"; img.alt = "Party photo"; img.src = data.signedUrl;
-      card.appendChild(img); $("album").appendChild(card);
+      const img = document.createElement("img"); img.loading = "lazy"; img.alt = "Party memory"; img.src = data.signedUrl;
+      const caption = document.createElement("div"); caption.className = "photo-caption";
+      caption.textContent = "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString();
+      card.append(img, caption); $("album").appendChild(card);
     }
     if (!photos?.length) $("album").textContent = "No party photos yet. Take one and add it to the album!";
   }
@@ -441,6 +529,8 @@ hr{border:0;border-top:1px solid #514938;margin:16px 0}
     try { await refreshPassAccess(); }
     catch(e) { status("Pass system couldn't load: " + (e.message || "Check the Admin SQL setup.")); }
   }).catch(e => status("Backend connection issue: " + (e.message || "Check Supabase settings.")));
+  // Start only after the page has initialised. If the browser blocks automatic
+  // permission prompts, the visible START CAMERA button provides a user gesture.
   startCamera();
 })();
 </script>
