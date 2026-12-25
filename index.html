@@ -229,8 +229,15 @@ footer{color:#777e88;letter-spacing:.2em}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer>SNAPMINT • 25 SHARED PHOTOS ON STANDARD ACCESS</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Reveal the app shell immediately; optional services load afterwards.
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.getElementById("launchScreen")?.classList.add("is-leaving");
+}));
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
 (() => {
   "use strict";
 
@@ -693,14 +700,11 @@ footer{color:#777e88;letter-spacing:.2em}
     try { await refreshPassAccess(); }
     catch(e) { status("Pass system couldn't load: " + (e.message || "Check the Admin SQL setup.")); }
   }).catch(e => status("Backend connection issue: " + (e.message || "Check Supabase settings.")));
-  // Fast launch: reveal the interface on the next paint instead of waiting
-  // for every network request (or a fixed 1.25-second splash-screen timer).
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    $("launchScreen")?.classList.add("is-leaving");
-  }));
-  // Camera and Supabase checks continue in the background; neither delays the UI.
-  startCamera();
+  // Camera starts only after the user taps the button, avoiding a slow or
+  // permission-blocked camera request during initial page load.
+  $("startCamera").textContent = "TAP TO START CAMERA";
 })();
+}, {once:true});
 </script>
 </body>
 </html>
