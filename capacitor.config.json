@@ -1,0 +1,9 @@
+{
+  "appId": "com.snapmint.app",
+  "appName": "SNAPMINT",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
