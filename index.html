@@ -16,7 +16,7 @@ header{padding:34px 16px 18px}
 .brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--gold2);border-radius:14px;color:var(--gold);font-size:20px;margin-bottom:12px;background:linear-gradient(145deg,#333025,#171813);box-shadow:0 8px 25px #0005}
 h1{letter-spacing:.28em;margin:0 0 7px;font-size:clamp(25px,7vw,34px);font-weight:750}
 header p{font-size:10px;letter-spacing:.25em;color:var(--muted);margin:0}
-main{width:min(100% - 24px,560px);margin:auto;padding:8px 0 30px}
+main{width:min(100% - 24px,560px);margin:auto;padding:8px 0 108px}
 .panel,.camera{position:relative;background:linear-gradient(145deg,rgba(37,38,32,.97),rgba(25,26,22,.98));border:1px solid var(--line);border-radius:26px;padding:18px;margin:14px 0;box-shadow:var(--shadow);text-align:left}
 .camera{padding:14px}
 .section-kicker{font-size:9px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase;margin:0 0 8px}
@@ -39,7 +39,7 @@ input::placeholder{color:#827966}
 .shutter{flex:0 0 78px!important;width:78px;height:78px;min-height:78px;border-radius:50%;background:var(--gold);border:6px solid #927f5c;padding:0;box-shadow:0 0 0 5px #e8d5ae16,0 7px 20px #0008}
 .shutter:after{content:"";display:block;width:48px;height:48px;background:#26251f;border-radius:50%;margin:auto;border:2px solid #665b46}
 .counter{font-size:10px;letter-spacing:.2em;margin:14px 0 8px;color:var(--muted);text-align:center}
-.counter span{color:var(--gold);font-weight:800}
+.counter span{color:var(--gold);font-weight:800}.roll-track{height:3px;background:#ffffff16;border-radius:9px;overflow:hidden;margin:0 9px 14px}.roll-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b99d6a,#f3dfb6);border-radius:9px;transition:width .35s ease}
 .filters{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 11px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
 .filters button{white-space:nowrap;flex:0 0 auto;min-height:36px;padding:9px 13px;font-size:9px}
@@ -77,6 +77,17 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @keyframes launchRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes launchLoad{from{transform:translateX(-120%)}to{transform:translateX(270%)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}.launch-screen{display:none}}
+.bottom-dock{position:fixed;z-index:1000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px;border:1px solid #e9d4aa30;border-radius:22px;background:rgba(24,25,20,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 14px 45px #0009}
+.bottom-dock button{min-height:48px;border:0;background:transparent;border-radius:15px;color:#a99d86;font-size:9px;letter-spacing:.12em;padding:8px 4px}
+.bottom-dock button.active{background:linear-gradient(145deg,#ead8b5,#c7ad7d)!important;color:#211f18!important;box-shadow:0 4px 16px #0004}
+.bottom-dock button span{display:block;font-size:16px;line-height:1.2;margin-bottom:3px}
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(5,6,5,.94);display:grid;place-items:center;padding:22px;backdrop-filter:blur(14px)}
+.lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 70px #000}
+.lightbox-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}
+.lightbox-caption{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:20px;right:20px;text-align:center;color:#e9d4aa;font-size:10px;letter-spacing:.18em}
+.toast{position:fixed;z-index:2500;left:50%;bottom:94px;transform:translate(-50%,12px);padding:12px 18px;border:1px solid #e9d4aa44;border-radius:999px;background:rgba(35,35,28,.96);color:var(--ink);font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100% - 36px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.bottom-dock{bottom:20px}}
 </style>
 </head>
 <body>
@@ -90,7 +101,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </div>
 <header><div class="brand-mark" aria-hidden="true">✳</div><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
 <main>
-  <section class="camera">
+  <section class="camera" id="cameraSection">
     <p class="section-kicker">01 / The camera</p>
     <div class="screen">
       <video id="video" autoplay playsinline muted></video>
@@ -105,6 +116,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button><button id="timerMode">TIMER: OFF</button><button id="gridMode">GRID: OFF</button>
     </div>
     <div class="counter">FRAME <span id="count">00</span> / 36</div>
+    <div class="roll-track" aria-label="Film roll progress"><span id="rollProgress"></span></div>
     <div class="filters">
       <button class="active" data-filter="none">Original</button>
       <button data-filter="sepia(0.65)">Vintage</button>
@@ -119,7 +131,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     <p class="small">Your personal camera roll is stored on this device. Party uploads are shared with party members.</p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="partySection">
     <p class="section-kicker">02 / Shared memories</p>
     <h2>SNAPMINT PARTIES</h2>
     <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party.</p>
@@ -166,6 +178,17 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   <div id="appStatus" class="status" role="status">Starting SNAPMINT…</div>
 </main>
+<nav class="bottom-dock" aria-label="Main navigation">
+  <button class="active" data-go="cameraSection"><span>◉</span>CAMERA</button>
+  <button data-go="partySection"><span>▧</span>PARTIES</button>
+  <button data-go="passesPanel"><span>✳</span>PASSES</button>
+</nav>
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+  <button class="lightbox-close" id="closeLightbox" aria-label="Close photo">×</button>
+  <img id="lightboxImage" alt="Selected SNAPMINT memory">
+  <div class="lightbox-caption" id="lightboxCaption">SNAPMINT MEMORY</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer>ONE ROLL • 36 MEMORIES • SNAPMINT</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -186,8 +209,19 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   let shots = Number(localStorage.getItem("snapmintShots") || 0);
   let currentParty = null, currentInvite = null, currentPartyName = null;
   count.textContent = String(shots).padStart(2,"0");
+  $("rollProgress").style.width = Math.min(100, shots / 36 * 100) + "%";
 
   function status(message, target="appStatus") { $(target).textContent = message; }
+  let toastTimer;
+  function showToast(message) { const el=$("toast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2300); }
+  function openLightbox(src, caption) { $("lightboxImage").src=src; $("lightboxCaption").textContent=caption||"SNAPMINT MEMORY"; $("lightbox").classList.remove("hidden"); }
+  function closeLightbox() { $("lightbox").classList.add("hidden"); $("lightboxImage").removeAttribute("src"); }
+  $("closeLightbox").onclick=closeLightbox;
+  $("lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox();});
+  document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>{const target=$(btn.dataset.go);target?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("active",b===btn));}));
+  const navObserver = new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("active",b.dataset.go===visible.target.id));},{rootMargin:"-25% 0px -55% 0px",threshold:[0,.15,.35,.6]});
+  [$("cameraSection"),$("partySection"),$("passesPanel")].forEach(section=>navObserver.observe(section));
   function safeName(s) { return String(s || "").replace(/[<>&"]/g, ""); }
 
   async function startCamera() {
@@ -245,6 +279,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     shots = 0;
     localStorage.setItem("snapmintShots","0");
     count.textContent = "00";
+    $("rollProgress").style.width = "0%";
     lastPhotoBlob = null;
     canvas.style.display = "none";
     video.style.display = "block";
@@ -347,6 +382,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     if (shots >= 36) { status("Your film roll is full. Start a new roll."); return; }
     const shutter = $("capture");
     shutter.disabled = true;
+    if (navigator.vibrate) navigator.vibrate(18);
     if (selfTimer) {
       for (let n = selfTimer; n > 0; n--) {
         $("countdown").textContent = String(n);
@@ -377,7 +413,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     shots++;
     localStorage.setItem("snapmintShots",String(shots));
     count.textContent = String(shots).padStart(2,"0");
+    $("rollProgress").style.width = Math.min(100, shots / 36 * 100) + "%;
     stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
+    showToast("Photo developed • " + shots + " / 36 frames");
     shutter.disabled = false;
   };
 
@@ -554,6 +592,10 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       if (signError) continue;
       const card = document.createElement("div"); card.className = "photo";
       const img = document.createElement("img"); img.loading = "lazy"; img.alt = "Party memory"; img.src = data.signedUrl;
+      img.tabIndex = 0;
+      const openMemory = () => openLightbox(data.signedUrl, "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString());
+      img.addEventListener("click", openMemory);
+      img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMemory(); } });
       const caption = document.createElement("div"); caption.className = "photo-caption";
       caption.textContent = "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString();
       card.append(img, caption); $("album").appendChild(card);
