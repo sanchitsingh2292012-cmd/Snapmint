@@ -60,6 +60,7 @@ input::placeholder{color:#827966}
 .photo:hover{transform:translateY(-3px)}
 .photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#171813;border-radius:3px;box-shadow:0 8px 20px #0005}
 .photo-caption{padding:7px 2px 0;font-family:Georgia,serif;font-size:10px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-limit{margin:14px 0 8px;padding:13px 14px;border:1px solid #ffffff1a;border-radius:16px;background:#101216}.photo-limit-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:9px;letter-spacing:.12em;color:#aeb3bb}.photo-limit-top strong{font-size:12px;color:#f5f6f7;letter-spacing:.04em}.photo-limit-track{height:6px;margin-top:10px;border-radius:99px;background:#ffffff18;overflow:hidden}.photo-limit-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#e04444,#ff8585);transition:width .25s ease}.photo-limit .small{margin:8px 0 0;font-size:10px}
 .passlist{display:grid;gap:8px;text-align:left;margin-top:12px}
 .passrow{background:#151611;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:11px;overflow-wrap:anywhere;line-height:1.6}
 .passrow button{margin-top:9px}
@@ -195,6 +196,7 @@ footer{color:#777e88;letter-spacing:.2em}
       <h2 id="currentPartyName">—</h2>
       <p>INVITE CODE: <strong id="currentInvite">—</strong></p>
       <div class="controls"><button id="copyInvite">COPY INVITE CODE</button><button id="refreshAlbum">REFRESH ALBUM</button><button id="leaveParty">LEAVE VIEW</button></div>
+      <div class="photo-limit" aria-live="polite"><div class="photo-limit-top"><span>SHARED PHOTO LIMIT</span><strong id="photoLimitCount">Checking…</strong></div><div class="photo-limit-track"><span id="photoLimitBar"></span></div><p class="small" id="photoLimitHint">Standard parties can share up to 25 photos.</p></div>
       <div id="album" class="album"></div>
     </div>
     <div id="partyStatus" class="status" role="status"></div>
@@ -669,6 +671,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!currentParty) return;
     const album = $("album");
     album.textContent = "Loading memories…";
+    const [{count:totalCount,error:totalError},{data:unlimited,error:accessError}] = await Promise.all([
+      supabase.from("photos").select("id",{count:"exact",head:true}).eq("party_id",currentParty),
+      supabase.rpc("has_unlimited_photos")
+    ]);
+    if (totalError) { status("Photo count could not load: " + totalError.message,"partyStatus"); return; }
+    if (accessError) { status("Photo access could not be checked: " + accessError.message,"partyStatus"); return; }
+    const used = totalCount || 0;
+    $("photoLimitCount").textContent = unlimited ? used + " PHOTOS · UNLIMITED" : used + " / 25";
+    $("photoLimitBar").style.width = unlimited ? "100%" : Math.min(100,used/25*100) + "%";
+    $("photoLimitHint").textContent = unlimited ? "Unlimited photo access is active for this account." : (used >= 25 ? "This party is full. An owner-issued pass is needed for more uploads." : (25-used) + " shared photo" + (25-used === 1 ? "" : "s") + " remaining in this party.");
     const {data:photos,error} = await supabase.from("photos")
       .select("id,storage_path,created_at").eq("party_id",currentParty)
       .order("created_at",{ascending:false}).limit(25);
