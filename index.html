@@ -8,6 +8,12 @@
 <link rel="manifest" href="manifest.json">
 <title>SNAPMINT — Film Camera & Parties</title>
 <style>
+/* Mobile performance: avoid expensive blur/compositing on mid-range phones. */
+@media(max-width:600px){
+  .panel,.camera{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,27,32,.98);box-shadow:0 8px 24px #0005}
+  .bottom-dock{backdrop-filter:none;-webkit-backdrop-filter:none;background:#17191d;box-shadow:0 8px 24px #0008}
+  .lightbox{backdrop-filter:none}
+}
 :root{color-scheme:dark;--bg:#10110f;--panel:#1b1c18;--panel2:#22231e;--ink:#f3ead8;--muted:#a99d86;--line:rgba(230,211,174,.18);--gold:#e9d4aa;--gold2:#c7ad7d;--shadow:0 18px 55px rgba(0,0,0,.28)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -66,7 +72,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 #appStatus{text-align:center}
 #passesPanel,#adminPanel{border-radius:22px}
 @media(min-width:520px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}.panel,.camera{padding:20px}.camera{padding:16px}}
-.launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#393326 0%,#1b1b16 48%,#0c0d0b 100%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+.launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#393326 0%,#1b1b16 48%,#0c0d0b 100%);opacity:1;visibility:visible;transition:opacity .2s ease,visibility .2s ease}
 .launch-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 .launch-inner{display:flex;flex-direction:column;align-items:center;gap:13px;transform:translateY(0);animation:launchRise .85s cubic-bezier(.2,.8,.2,1) both}
 .launch-mark{display:grid;place-items:center;width:68px;height:68px;border:1px solid #c7ad7d;border-radius:22px;background:linear-gradient(145deg,#3a3529,#171813);color:var(--gold);font-size:30px;box-shadow:0 15px 50px #0008,0 0 35px #e9d4aa16}
@@ -235,7 +241,6 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   document.getElementById("launchScreen")?.classList.add("is-leaving");
 }));
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 (() => {
@@ -245,7 +250,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const SUPABASE_URL = "https://rlimchondwubnmamsbmx.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_itIEyYhS-FQCjKMrtpNGrQ_67K8Xay_";
   const BUCKET = "snap-mint";
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let supabase = null;
+  let supabaseLoadPromise = null;
+  async function getSupabase() {
+    if (supabase) return supabase;
+    if (!supabaseLoadPromise) {
+      supabaseLoadPromise = new Promise((resolve, reject) => {
+        if (window.supabase?.createClient) return resolve();
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Backend library couldn't load. Check your internet connection."));
+        document.head.appendChild(script);
+      }).then(() => {
+        if (!window.supabase?.createClient) throw new Error("Backend library is unavailable. Please reload.");
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        return supabase;
+      }).catch(error => { supabaseLoadPromise = null; throw error; });
+    }
+    return supabaseLoadPromise;
+  }
 
   const $ = (id) => document.getElementById(id);
   const video = $("video"), canvas = $("preview"), ctx = canvas.getContext("2d");
@@ -483,6 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("joinTab").onclick = () => showPartyTab("join");
 
   async function ensureUser() {
+    await getSupabase();
     let {data,error} = await supabase.auth.getSession();
     if (error) throw error;
     if (!data.session) {
@@ -496,6 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let latestPassCode = null;
 
   async function refreshPassAccess() {
+    await ensureUser();
     const {data:unlimited,error} = await supabase.rpc("has_unlimited_photos");
     if (error) throw error;
     $("entitlementStatus").textContent = unlimited
@@ -525,6 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("createPass").onclick = async () => {
     $("createPass").disabled = true;
     try {
+      await ensureUser();
       const {data,error} = await supabase.rpc("create_admin_pass");
       if (error) throw error;
       latestPassCode = data;
@@ -574,7 +602,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   $("refreshPasses").onclick = async () => {
-    try { await loadAdminPasses(); status("Pass list refreshed.","adminStatus"); }
+    try { await ensureUser(); await loadAdminPasses(); status("Pass list refreshed.","adminStatus"); }
     catch(e) { status("Could not load passes: " + (e.message || "Try again."),"adminStatus"); }
   };
 
@@ -626,26 +654,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadAlbum() {
     if (!currentParty) return;
-    $("album").innerHTML = "";
+    const album = $("album");
+    album.textContent = "Loading memories…";
     const {data:photos,error} = await supabase.from("photos")
       .select("id,storage_path,created_at").eq("party_id",currentParty)
       .order("created_at",{ascending:false}).limit(25);
     if (error) { status("Album couldn't load: " + error.message,"partyStatus"); return; }
-    for (const photo of (photos || [])) {
-      const {data,error:signError} = await supabase.storage.from(BUCKET)
-        .createSignedUrl(photo.storage_path,3600);
-      if (signError) continue;
+    if (!photos?.length) { album.textContent = "No party photos yet. Take one and add it to the album!"; return; }
+    // Sign all image URLs in one request instead of waiting for up to 25 requests in sequence.
+    const {data:signed,error:signError} = await supabase.storage.from(BUCKET)
+      .createSignedUrls(photos.map(photo => photo.storage_path),3600);
+    if (signError) { status("Album images couldn't load: " + signError.message,"partyStatus"); return; }
+    const fragment = document.createDocumentFragment();
+    photos.forEach((photo,index) => {
+      const signedUrl = signed?.[index]?.signedUrl;
+      if (!signedUrl) return;
       const card = document.createElement("div"); card.className = "photo";
-      const img = document.createElement("img"); img.loading = "lazy"; img.alt = "Party memory"; img.src = data.signedUrl;
+      const img = document.createElement("img"); img.loading = "lazy"; img.decoding = "async"; img.alt = "Party memory"; img.src = signedUrl;
       img.tabIndex = 0;
-      const openMemory = () => openLightbox(data.signedUrl, "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString());
+      const captionText = "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString();
+      const openMemory = () => openLightbox(signedUrl, captionText);
       img.addEventListener("click", openMemory);
       img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMemory(); } });
       const caption = document.createElement("div"); caption.className = "photo-caption";
-      caption.textContent = "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString();
-      card.append(img, caption); $("album").appendChild(card);
-    }
-    if (!photos?.length) $("album").textContent = "No party photos yet. Take one and add it to the album!";
+      caption.textContent = captionText;
+      card.append(img, caption); fragment.appendChild(card);
+    });
+    album.replaceChildren(fragment);
   }
 
   $("sharePhoto").onclick = async () => {
@@ -695,13 +730,9 @@ document.addEventListener("DOMContentLoaded", () => {
     status("You left the party view. Your membership remains saved.","partyStatus");
   };
 
-  ensureUser().then(async () => {
-    status("Connected. Camera and parties are ready to test.");
-    try { await refreshPassAccess(); }
-    catch(e) { status("Pass system couldn't load: " + (e.message || "Check the Admin SQL setup.")); }
-  }).catch(e => status("Backend connection issue: " + (e.message || "Check Supabase settings.")));
-  // Camera starts only after the user taps the button, avoiding a slow or
-  // permission-blocked camera request during initial page load.
+  // Keep initial launch offline-fast. Supabase and anonymous sign-in are loaded
+  // only when the user opens a backend feature (parties, passes, or sharing).
+  status("Ready. Start the camera or open Parties when you're ready.");
   $("startCamera").textContent = "TAP TO START CAMERA";
 })();
 }, {once:true});
