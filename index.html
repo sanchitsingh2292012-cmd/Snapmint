@@ -693,15 +693,12 @@ footer{color:#777e88;letter-spacing:.2em}
     try { await refreshPassAccess(); }
     catch(e) { status("Pass system couldn't load: " + (e.message || "Check the Admin SQL setup.")); }
   }).catch(e => status("Backend connection issue: " + (e.message || "Check Supabase settings.")));
-  // Premium launch transition: let the interface settle, then fade into the camera.
-  const launchStartedAt = Date.now();
-  const finishLaunch = () => {
-    const remaining = Math.max(0, 1250 - (Date.now() - launchStartedAt));
-    setTimeout(() => $("launchScreen")?.classList.add("is-leaving"), remaining);
-  };
-  window.addEventListener("load", finishLaunch, {once:true});
-  // Start only after the page has initialised. If the browser blocks automatic
-  // permission prompts, the visible START CAMERA button provides a user gesture.
+  // Fast launch: reveal the interface on the next paint instead of waiting
+  // for every network request (or a fixed 1.25-second splash-screen timer).
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $("launchScreen")?.classList.add("is-leaving");
+  }));
+  // Camera and Supabase checks continue in the background; neither delays the UI.
   startCamera();
 })();
 </script>
