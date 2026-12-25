@@ -160,7 +160,7 @@ footer{color:#777e88;letter-spacing:.2em}
       <button id="startCamera">START CAMERA</button>
       <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button><button id="timerMode">TIMER: OFF</button><button id="gridMode">GRID: OFF</button>
     </div>
-    <div class="counter">FRAME <span id="count">00</span> / 36</div>
+    <div class="counter">FRAME <span id="count">00</span> / 25</div>
     <div class="roll-track" aria-label="Film roll progress"><span id="rollProgress"></span></div>
     <div class="filters">
       <button class="active" data-filter="none">Original</button>
@@ -281,7 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let shots = Number(localStorage.getItem("snapmintShots") || 0);
   let currentParty = null, currentInvite = null, currentPartyName = null;
   count.textContent = String(shots).padStart(2,"0");
-  $("rollProgress").style.width = Math.min(100, shots / 36 * 100) + "%";
+  $("rollProgress").style.width = Math.min(100, shots / 25 * 100) + "%";
 
   function status(message, target="appStatus") { $(target).textContent = message; }
   let toastTimer;
@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
     photoCtx.font = "18px Arial";
     photoCtx.fillText(new Date().toLocaleDateString(), 36, top + 218);
     photoCtx.fillText("WINDOW", 260, top + 218);
-    photoCtx.fillText(String(shots + 1).padStart(2, "0") + " / 36", 440, top + 218);
+    photoCtx.fillText(String(shots + 1).padStart(2, "0") + " / 25", 440, top + 218);
     // Small decorative barcode, not a scannable code.
     let bx = w - 142;
     for (let i = 0; i < 18; i++) {
@@ -464,7 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("capture").onclick = async () => {
     if (!stream || !video.videoWidth) { status("Wait for the camera to start."); return; }
-    if (shots >= 36) { status("Your film roll is full. Start a new roll."); return; }
+    if (shots >= 25) { status("Your film roll is full. Start a new roll."); return; }
     const shutter = $("capture");
     shutter.disabled = true;
     if (navigator.vibrate) navigator.vibrate(18);
@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", () => {
     count.textContent = String(shots).padStart(2,"0");
     $("rollProgress").style.width = Math.min(100, shots / 36 * 100) + "%;
     stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
-    showToast("Photo developed • " + shots + " / 36 frames");
+    showToast("Photo developed • " + shots + " / 25 frames");
     shutter.disabled = false;
   };
 
