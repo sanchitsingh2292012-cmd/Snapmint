@@ -302,23 +302,36 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     startButton.disabled = true;
-    cameraStatus.textContent = "Requesting camera permission…";
+    startButton.textContent = "CONNECTING…";
+    cameraStatus.textContent = "Waking up camera…";
+    // Prepare inline muted playback before requesting the device.
+    video.autoplay = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
     try {
+      // A moderate preview size starts more reliably on mobile than asking
+      // the browser to initialise the camera at its highest available size.
+      const quickVideo = {
+        facingMode:{ideal:facing},
+        width:{ideal:1280},
+        height:{ideal:720},
+        frameRate:{ideal:24,max:30}
+      };
       try {
-        stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+        stream = await navigator.mediaDevices.getUserMedia({video:quickVideo,audio:false});
       } catch (firstError) {
-        // Some Android devices do not support the preferred facingMode constraint.
-        if (firstError.name === "OverconstrainedError" || firstError.name === "NotFoundError") {
-          stream = await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+        // Fall back to the browser's simplest camera request on devices that
+        // don't support one of the optional preview constraints.
+        if (["OverconstrainedError","NotFoundError","TypeError"].includes(firstError.name)) {
+          stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
         } else {
           throw firstError;
         }
       }
       video.srcObject = stream;
-      video.muted = true;
-      video.setAttribute("playsinline", "");
       await video.play();
       cameraStatus.textContent = "Camera ready. You're all set.";
       startButton.textContent = "CAMERA ON";
