@@ -764,5 +764,26 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 }, {once:true});
 </script>
+
+<script>
+// Register the PWA worker after the page is ready; never block camera startup.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .then(reg => {
+        reg.update().catch(() => {});
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (worker) worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              worker.postMessage("SKIP_WAITING");
+            }
+          });
+        });
+      })
+      .catch(err => console.warn("SNAPMINT offline setup unavailable:", err));
+  }, { once: true });
+}
+</script>
 </body>
 </html>
