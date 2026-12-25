@@ -1,17 +1,16 @@
-
 {
   "name": "SNAPMINT",
   "short_name": "SNAPMINT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#123D2B",
-  "theme_color": "#123D2B",
+  "background_color": "#f2f2f0",
+  "theme_color": "#f2f2f0",
   "icons": [
     {
-      "src": "snapmint-icon-512(1).png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "./snapmint-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
