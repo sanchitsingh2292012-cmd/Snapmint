@@ -278,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const video = $("video"), canvas = $("preview"), ctx = canvas.getContext("2d");
   const count = $("count"), stamp = $("stamp");
   let facing = "environment", stream = null, filter = "none", lastPhotoBlob = null, selfTimer = 0;
-  let shots = Number(localStorage.getItem("snapmintShots") || 0);
+  let shots = Math.min(25, Math.max(0, Number(localStorage.getItem("snapmintShots") || 0)));
   let currentParty = null, currentInvite = null, currentPartyName = null;
   count.textContent = String(shots).padStart(2,"0");
   $("rollProgress").style.width = Math.min(100, shots / 25 * 100) + "%";
@@ -498,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shots++;
     localStorage.setItem("snapmintShots",String(shots));
     count.textContent = String(shots).padStart(2,"0");
-    $("rollProgress").style.width = Math.min(100, shots / 36 * 100) + "%;
+    $("rollProgress").style.width = Math.min(100, shots / 25 * 100) + "%";
     stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
     showToast("Photo developed • " + shots + " / 25 frames");
     shutter.disabled = false;
