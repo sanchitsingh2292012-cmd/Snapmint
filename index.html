@@ -25,7 +25,7 @@ main{width:min(100% - 24px,560px);margin:auto;padding:8px 0 30px}
 video,canvas{width:100%;height:100%;object-fit:cover}
 video{position:absolute;inset:0}
 #preview{display:none;position:absolute;inset:0}
-.stamp{position:absolute;z-index:2;bottom:16px;left:16px;font-size:10px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 9px #000}
+.stamp{position:absolute;z-index:2;bottom:16px;left:16px;font-size:10px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 9px #000}.grid-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to right,transparent 33.2%,#ffffff88 33.33%,transparent 33.5%,transparent 66.5%,#ffffff88 66.66%,transparent 66.8%),linear-gradient(to bottom,transparent 33.2%,#ffffff88 33.33%,transparent 33.5%,transparent 66.5%,#ffffff88 66.66%,transparent 66.8%)}.countdown{position:absolute;z-index:5;inset:0;display:grid;place-items:center;font-size:clamp(70px,20vw,120px);font-weight:800;color:#fff;text-shadow:0 4px 24px #000;background:#0003;pointer-events:none}
 button,input{font:inherit}
 button{background:linear-gradient(180deg,#37372f,#282922);color:var(--ink);border:1px solid rgba(232,213,174,.25);border-radius:999px;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:.09em;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;min-height:42px}
 button:hover{border-color:var(--gold2);background:linear-gradient(180deg,#464337,#302f27)}
@@ -78,11 +78,13 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <video id="video" autoplay playsinline muted></video>
       <canvas id="preview"></canvas>
       <div class="stamp" id="stamp">SNAPMINT • 2026</div>
+      <div class="grid-overlay hidden" id="gridOverlay"></div>
+      <div class="countdown hidden" id="countdown"></div>
     </div>
     <div class="status" id="cameraStatus" role="status">Camera is waiting to start.</div>
     <div class="controls">
       <button id="startCamera">START CAMERA</button>
-      <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button>
+      <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button><button id="timerMode">TIMER: OFF</button><button id="gridMode">GRID: OFF</button>
     </div>
     <div class="counter">FRAME <span id="count">00</span> / 36</div>
     <div class="filters">
@@ -162,7 +164,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   const $ = (id) => document.getElementById(id);
   const video = $("video"), canvas = $("preview"), ctx = canvas.getContext("2d");
   const count = $("count"), stamp = $("stamp");
-  let facing = "environment", stream = null, filter = "none", lastPhotoBlob = null;
+  let facing = "environment", stream = null, filter = "none", lastPhotoBlob = null, selfTimer = 0;
   let shots = Number(localStorage.getItem("snapmintShots") || 0);
   let currentParty = null, currentInvite = null, currentPartyName = null;
   count.textContent = String(shots).padStart(2,"0");
@@ -312,9 +314,30 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     photoCtx.restore();
   }
 
-  $("capture").onclick = () => {
+  $("timerMode").onclick = () => {
+    selfTimer = selfTimer === 0 ? 3 : selfTimer === 3 ? 10 : 0;
+    $("timerMode").textContent = "TIMER: " + (selfTimer ? selfTimer + "S" : "OFF");
+  };
+  $("gridMode").onclick = () => {
+    const overlay = $("gridOverlay");
+    const enabled = overlay.classList.toggle("hidden") === false;
+    $("gridMode").textContent = "GRID: " + (enabled ? "ON" : "OFF");
+  };
+
+  $("capture").onclick = async () => {
     if (!stream || !video.videoWidth) { status("Wait for the camera to start."); return; }
     if (shots >= 36) { status("Your film roll is full. Start a new roll."); return; }
+    const shutter = $("capture");
+    shutter.disabled = true;
+    if (selfTimer) {
+      for (let n = selfTimer; n > 0; n--) {
+        $("countdown").textContent = String(n);
+        $("countdown").classList.remove("hidden");
+        status("Photo in " + n + "…");
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      $("countdown").classList.add("hidden");
+    }
     const w = 900, h = 1200;
     canvas.width = w; canvas.height = h;
     ctx.save();
@@ -337,6 +360,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     localStorage.setItem("snapmintShots",String(shots));
     count.textContent = String(shots).padStart(2,"0");
     stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
+    shutter.disabled = false;
   };
 
   $("download").onclick = () => {
