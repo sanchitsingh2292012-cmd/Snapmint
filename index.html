@@ -49,11 +49,11 @@ input::placeholder{color:#827966}
 .hidden{display:none!important}
 .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:16px;align-items:start}
-.photo{position:relative;background:#f4f0e7;color:#29271f;padding:8px 8px 34px;border-radius:3px;box-shadow:0 9px 22px #0006;transform:rotate(-1deg);transition:transform .2s,box-shadow .2s;min-width:0}
-.photo:nth-child(4n+2){transform:rotate(1.2deg)}.photo:nth-child(4n+3){transform:rotate(.6deg)}.photo:nth-child(4n){transform:rotate(-1.4deg)}
-.photo:hover{transform:translateY(-3px) rotate(0);box-shadow:0 14px 28px #0008}
-.photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#d8d0bf;border-radius:1px}
-.photo-caption{position:absolute;left:8px;right:8px;bottom:9px;font-family:Georgia,serif;font-size:11px;color:#3b382f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo{position:relative;background:transparent;color:var(--ink);padding:0;border-radius:3px;box-shadow:none;transform:none;transition:transform .2s;min-width:0}
+.photo:nth-child(4n+2){transform:rotate(.35deg)}.photo:nth-child(4n+3){transform:rotate(-.25deg)}.photo:nth-child(4n){transform:rotate(.4deg)}
+.photo:hover{transform:translateY(-3px)}
+.photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#171813;border-radius:3px;box-shadow:0 8px 20px #0005}
+.photo-caption{padding:7px 2px 0;font-family:Georgia,serif;font-size:10px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .passlist{display:grid;gap:8px;text-align:left;margin-top:12px}
 .passrow{background:#151611;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:11px;overflow-wrap:anywhere;line-height:1.6}
 .passrow button{margin-top:9px}
@@ -91,7 +91,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <button data-filter="sepia(0.25) saturate(1.5)">Warm</button>
       <button data-filter="grayscale(1)">Mono</button>
       <button data-filter="contrast(.8) brightness(1.15)">Faded</button>
-      <button data-filter="ticket">Ticket</button>
+      <button data-filter="ticket">Boarding Pass</button>
+      <button data-filter="polaroid">Polaroid</button>
     </div>
     <div class="controls"><button class="shutter" id="capture" aria-label="Take photo"></button></div>
     <div class="controls"><button id="download" disabled>SAVE PHOTO</button><button id="sharePhoto" disabled>ADD TO PARTY ALBUM</button></div>
@@ -237,7 +238,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       filter = btn.dataset.filter;
       document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      video.style.filter = filter === "ticket" ? "none" : filter;
+      video.style.filter = (filter === "ticket" || filter === "polaroid") ? "none" : filter;
     };
   });
 
@@ -282,6 +283,35 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     photoCtx.restore();
   }
 
+  function drawPolaroid(photoCtx, w, h) {
+    // Preserve the captured frame, then print it inside a classic instant-film border.
+    const source = document.createElement("canvas");
+    source.width = w; source.height = h;
+    source.getContext("2d").drawImage(canvas, 0, 0);
+
+    photoCtx.save();
+    photoCtx.filter = "none";
+    photoCtx.fillStyle = "#f4f0e7";
+    photoCtx.fillRect(0, 0, w, h);
+
+    // Square image window with a generous caption area below.
+    const inset = 42, photoSize = 816;
+    photoCtx.drawImage(source, 0, 192, w, 816, inset, inset, photoSize, photoSize);
+
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.textAlign = "center";
+    photoCtx.font = "italic 43px Georgia, serif";
+    photoCtx.fillText("A little moment", w / 2, 1002);
+    photoCtx.fillStyle = "#817866";
+    photoCtx.font = "17px Arial, sans-serif";
+    photoCtx.fillText("SNAPMINT  •  " + new Date().toLocaleDateString(), w / 2, 1055);
+
+    photoCtx.strokeStyle = "rgba(80,68,48,.16)";
+    photoCtx.lineWidth = 2;
+    photoCtx.strokeRect(1, 1, w - 2, h - 2);
+    photoCtx.restore();
+  }
+
   $("capture").onclick = () => {
     if (!stream || !video.videoWidth) { status("Wait for the camera to start."); return; }
     if (shots >= 36) { status("Your film roll is full. Start a new roll."); return; }
@@ -289,11 +319,12 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     canvas.width = w; canvas.height = h;
     ctx.save();
     if (facing === "user") { ctx.translate(w,0); ctx.scale(-1,1); }
-    ctx.filter = filter === "ticket" ? "none" : filter;
+    ctx.filter = (filter === "ticket" || filter === "polaroid") ? "none" : filter;
     ctx.drawImage(video,0,0,w,h);
     ctx.restore();
     ctx.filter = "none";
     if (filter === "ticket") drawTicket(ctx,w,h);
+    if (filter === "polaroid") drawPolaroid(ctx,w,h);
     lastPhotoBlob = null;
     canvas.toBlob(blob => {
       lastPhotoBlob = blob;
