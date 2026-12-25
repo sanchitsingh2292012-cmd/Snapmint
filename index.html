@@ -88,6 +88,44 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .toast{position:fixed;z-index:2500;left:50%;bottom:94px;transform:translate(-50%,12px);padding:12px 18px;border:1px solid #e9d4aa44;border-radius:999px;background:rgba(35,35,28,.96);color:var(--ink);font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100% - 36px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:700px){.bottom-dock{bottom:20px}}
+
+/* SNAPMINT Nothing × Apple visual refresh */
+:root{color-scheme:dark;--bg:#08090b;--panel:#15171b;--panel2:#202329;--ink:#f5f6f7;--muted:#969ba4;--line:rgba(255,255,255,.11);--gold:#f5f6f7;--gold2:#e04444;--shadow:0 22px 65px rgba(0,0,0,.42)}
+body{background:radial-gradient(ellipse at 50% -20%,#34383f 0%,#17191d 34%,#08090b 76%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.015em}
+header{padding-top:28px}
+.brand-mark,.launch-mark{border:1px solid #ffffff28;border-radius:17px;background:linear-gradient(145deg,#30343b,#15171b);color:#f4f5f6;box-shadow:0 10px 32px #0007}
+h1{letter-spacing:.22em;font-weight:780}
+header p,.launch-tag{color:#a5aab2;letter-spacing:.22em}
+.panel,.camera{background:linear-gradient(145deg,rgba(31,34,40,.94),rgba(17,19,23,.97));border:1px solid rgba(255,255,255,.1);border-radius:28px;box-shadow:0 18px 55px #0006;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.section-kicker{color:#f05b5b;letter-spacing:.19em}
+button{background:linear-gradient(180deg,#30343b,#22252b);color:#f5f6f7;border:1px solid #ffffff1c;border-radius:15px;letter-spacing:.07em}
+button:hover{border-color:#e65a5a;background:linear-gradient(180deg,#3a3e46,#282b31)}
+button.active,.filters button.active{background:#f4f5f6!important;color:#101114!important;border-color:#f4f5f6!important}
+input{background:#0e1013;border:1px solid #ffffff1b;border-radius:16px;color:#f5f6f7}
+input:focus{border-color:#e65a5a;box-shadow:0 0 0 3px #e65a5a20}
+input::placeholder{color:#747b85}
+.screen{border:1px solid #ffffff1c;border-radius:22px}
+.shutter{background:#f4f5f6;border:6px solid #aeb2b8;box-shadow:0 0 0 5px #ffffff12,0 7px 20px #0008}
+.shutter:after{background:#17191d;border-color:#555b64}
+.counter span{color:#f4f5f6}
+.roll-track span{background:linear-gradient(90deg,#e04444,#ff8585)}
+.status{color:#ff8585}
+.passcode{color:#ff8585}
+.passrow{background:#101216;border:1px solid #ffffff17;border-radius:16px}
+.photo img{border-radius:8px;box-shadow:0 12px 28px #0008}
+.photo-caption{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#aeb3bb;letter-spacing:.04em}
+.bottom-dock{background:rgba(19,21,25,.82);border:1px solid #ffffff20;border-radius:24px;box-shadow:0 16px 50px #000a}
+.bottom-dock button{border-radius:17px;color:#aeb3bb}
+.bottom-dock button.active{background:#f4f5f6!important;color:#111318!important;box-shadow:0 4px 18px #0005}
+.launch-screen{background:radial-gradient(ellipse at 50% 42%,#34383f 0%,#17191d 48%,#08090b 100%)}
+.launch-word{letter-spacing:.27em}
+.launch-track span{background:#e04444}
+.toast{background:rgba(25,27,32,.97);border:1px solid #ffffff24;color:#f5f6f7}
+.lightbox{background:rgba(4,5,7,.96)}
+#partyInfo>p{color:#d7d9dd}
+footer{color:#777e88;letter-spacing:.2em}
+@media(prefers-reduced-motion:no-preference){button,.panel,.camera{transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}.panel:hover,.camera:hover{border-color:#ffffff20}}
+
 </style>
 </head>
 <body>
@@ -134,7 +172,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <section class="panel" id="partySection">
     <p class="section-kicker">02 / Shared memories</p>
     <h2>SNAPMINT PARTIES</h2>
-    <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party.</p>
+    <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party · 25 shared photos on standard access.</p>
     <div class="controls"><button id="createTab" class="active">CREATE PARTY</button><button id="joinTab">JOIN PARTY</button></div>
     <div id="createPane">
       <input id="partyName" maxlength="60" placeholder="Party name">
@@ -189,7 +227,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div class="lightbox-caption" id="lightboxCaption">SNAPMINT MEMORY</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<footer>ONE ROLL • 36 MEMORIES • SNAPMINT</footer>
+<footer>SNAPMINT • 25 SHARED PHOTOS ON STANDARD ACCESS</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -455,7 +493,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     if (error) throw error;
     $("entitlementStatus").textContent = unlimited
       ? "UNLIMITED PHOTO ACCESS ACTIVE"
-      : "Standard access: up to 25 shared party photos. Redeem a pass for unlimited uploads.";
+      : "Standard access: up to 25 shared party photos. Redeem an owner-issued pass for unlimited uploads.";
     const {data:isAdmin,error:adminError} = await supabase.rpc("is_snapmint_admin");
     if (adminError) throw adminError;
     $("adminPanel").classList.toggle("hidden", !isAdmin);
@@ -584,7 +622,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     $("album").innerHTML = "";
     const {data:photos,error} = await supabase.from("photos")
       .select("id,storage_path,created_at").eq("party_id",currentParty)
-      .order("created_at",{ascending:false}).limit(100);
+      .order("created_at",{ascending:false}).limit(25);
     if (error) { status("Album couldn't load: " + error.message,"partyStatus"); return; }
     for (const photo of (photos || [])) {
       const {data,error:signError} = await supabase.storage.from(BUCKET)
@@ -608,6 +646,17 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     $("sharePhoto").disabled = true;
     try {
       const user = await ensureUser();
+      const {data:unlimited,error:accessError} = await supabase.rpc("has_unlimited_photos");
+      if (accessError) throw accessError;
+      if (!unlimited) {
+        const {count:photoCount,error:countError} = await supabase.from("photos")
+          .select("id",{count:"exact",head:true}).eq("party_id",currentParty);
+        if (countError) throw countError;
+        if ((photoCount || 0) >= 25) {
+          status("This party has reached the 25-photo standard limit. An owner-issued pass is needed for more uploads.","partyStatus");
+          return;
+        }
+      }
       const filePath = currentParty + "/" + user.id + "/" + crypto.randomUUID() + ".jpg";
       const {error:uploadError} = await supabase.storage.from(BUCKET)
         .upload(filePath,lastPhotoBlob,{contentType:"image/jpeg",upsert:false});
