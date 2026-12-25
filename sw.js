@@ -1,8 +1,9 @@
 /* SNAPMINT PWA service worker — app shell offline support */
-const CACHE_NAME = "snapmint-shell-v3";
+const CACHE_NAME = "snapmint-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./premium-motion.css",
   "./manifest.json",
   "./snapmint-icon.svg",
   "./icon-192.svg",
