@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151515">
+<meta name="description" content="SNAPMINT — your pocket-sized retro film camera and private party albums.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="./snapmint-icon.svg">
+<link rel="stylesheet" href="./premium-motion.css">
+<link rel="apple-touch-icon" href="./snapmint-icon.svg">
+<title>SNAPMINT — Film Camera & Parties</title>
+<style>
+/* Mobile performance: avoid expensive blur/compositing on mid-range phones. */
+@media(max-width:600px){
+  .panel,.camera{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,27,32,.98);box-shadow:0 8px 24px #0005}
+  .bottom-dock{backdrop-filter:none;-webkit-backdrop-filter:none;background:#17191d;box-shadow:0 8px 24px #0008}
+  .lightbox{backdrop-filter:none}
+}
+:root{color-scheme:dark;--bg:#10110f;--panel:#1b1c18;--panel2:#22231e;--ink:#f3ead8;--muted:#a99d86;--line:rgba(230,211,174,.18);--gold:#e9d4aa;--gold2:#c7ad7d;--shadow:0 18px 55px rgba(0,0,0,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#383326 0%,#191a16 38%,var(--bg) 75%);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:.01em}
+header{padding:34px 16px 18px}
+.brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid var(--gold2);border-radius:14px;color:var(--gold);font-size:20px;margin-bottom:12px;background:linear-gradient(145deg,#333025,#171813);box-shadow:0 8px 25px #0005}
+h1{letter-spacing:.28em;margin:0 0 7px;font-size:clamp(25px,7vw,34px);font-weight:750}
+header p{font-size:10px;letter-spacing:.25em;color:var(--muted);margin:0}
+main{width:min(100% - 24px,560px);margin:auto;padding:8px 0 108px}
+.panel,.camera{position:relative;background:linear-gradient(145deg,rgba(37,38,32,.97),rgba(25,26,22,.98));border:1px solid var(--line);border-radius:26px;padding:18px;margin:14px 0;box-shadow:var(--shadow);text-align:left}
+.camera{padding:14px}
+.section-kicker{font-size:9px;letter-spacing:.22em;color:var(--gold2);text-transform:uppercase;margin:0 0 8px}
+.screen{position:relative;overflow:hidden;border-radius:19px;background:#080907;aspect-ratio:4/5;border:1px solid #ffffff18;box-shadow:inset 0 0 0 1px #0008}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.16),transparent 20%,transparent 72%,rgba(0,0,0,.28));box-shadow:inset 0 0 0 9px rgba(0,0,0,.12)}
+video,canvas{width:100%;height:100%;object-fit:cover}
+video{position:absolute;inset:0}
+#preview{display:none;position:absolute;inset:0}
+.stamp{position:absolute;z-index:2;bottom:16px;left:16px;font-size:10px;letter-spacing:.16em;color:#fff;text-shadow:0 2px 9px #000}.grid-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to right,transparent 33.2%,#ffffff88 33.33%,transparent 33.5%,transparent 66.5%,#ffffff88 66.66%,transparent 66.8%),linear-gradient(to bottom,transparent 33.2%,#ffffff88 33.33%,transparent 33.5%,transparent 66.5%,#ffffff88 66.66%,transparent 66.8%)}.countdown{position:absolute;z-index:5;inset:0;display:grid;place-items:center;font-size:clamp(70px,20vw,120px);font-weight:800;color:#fff;text-shadow:0 4px 24px #000;background:#0003;pointer-events:none}
+button,input{font:inherit}
+button{background:linear-gradient(180deg,#37372f,#282922);color:var(--ink);border:1px solid rgba(232,213,174,.25);border-radius:999px;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:.09em;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;min-height:42px}
+button:hover{border-color:var(--gold2);background:linear-gradient(180deg,#464337,#302f27)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:active{transform:scale(.97)}
+input{width:100%;background:#12130f;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0;outline:none;font-size:13px}
+input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,213,174,.08)}
+input::placeholder{color:#827966}
+.controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:13px 0}
+.camera .controls button{flex:1}
+.shutter{flex:0 0 78px!important;width:78px;height:78px;min-height:78px;border-radius:50%;background:var(--gold);border:6px solid #927f5c;padding:0;box-shadow:0 0 0 5px #e8d5ae16,0 7px 20px #0008}
+.shutter:after{content:"";display:block;width:48px;height:48px;background:#26251f;border-radius:50%;margin:auto;border:2px solid #665b46}
+.counter{font-size:10px;letter-spacing:.2em;margin:14px 0 8px;color:var(--muted);text-align:center}
+.counter span{color:var(--gold);font-weight:800}.roll-track{height:3px;background:#ffffff16;border-radius:9px;overflow:hidden;margin:0 9px 14px}.roll-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b99d6a,#f3dfb6);border-radius:9px;transition:width .35s ease}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 11px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{white-space:nowrap;flex:0 0 auto;min-height:36px;padding:9px 13px;font-size:9px}
+.active{background:var(--gold)!important;color:#191912!important;border-color:var(--gold)!important}
+.small{font-size:11px;color:var(--muted);line-height:1.65;margin:10px 2px}
+.status{min-height:22px;font-size:11px;color:var(--gold);margin:10px 2px;line-height:1.5}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:16px;align-items:start}
+.photo{position:relative;background:transparent;color:var(--ink);padding:0;border-radius:3px;box-shadow:none;transform:none;transition:transform .2s;min-width:0}
+.photo:nth-child(4n+2){transform:rotate(.35deg)}.photo:nth-child(4n+3){transform:rotate(-.25deg)}.photo:nth-child(4n){transform:rotate(.4deg)}
+.photo:hover{transform:translateY(-3px)}
+.photo img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#171813;border-radius:3px;box-shadow:0 8px 20px #0005}
+.photo-caption{padding:7px 2px 0;font-family:Georgia,serif;font-size:10px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-limit{margin:14px 0 8px;padding:13px 14px;border:1px solid #ffffff1a;border-radius:16px;background:#101216}.photo-limit-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:9px;letter-spacing:.12em;color:#aeb3bb}.photo-limit-top strong{font-size:12px;color:#f5f6f7;letter-spacing:.04em}.photo-limit-track{height:6px;margin-top:10px;border-radius:99px;background:#ffffff18;overflow:hidden}.photo-limit-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#e04444,#ff8585);transition:width .25s ease}.photo-limit .small{margin:8px 0 0;font-size:10px}
+.passlist{display:grid;gap:8px;text-align:left;margin-top:12px}
+.passrow{background:#151611;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:11px;overflow-wrap:anywhere;line-height:1.6}
+.passrow button{margin-top:9px}
+.passcode{font-size:17px;letter-spacing:2px;color:var(--gold);overflow-wrap:anywhere;margin:12px 0}
+footer{padding:24px 12px 34px;color:#77715f;font-size:9px;letter-spacing:.24em}
+h2{font-size:14px;letter-spacing:.16em;margin:5px 0 10px;text-align:left}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#partyInfo>p{text-align:left}#partyInfo>.controls{justify-content:flex-start}
+#partyInfo>.controls button{font-size:9px;padding:10px 12px}
+#appStatus{text-align:center}
+#passesPanel,#adminPanel{border-radius:22px}
+@media(min-width:520px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}.panel,.camera{padding:20px}.camera{padding:16px}}
+.launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#393326 0%,#1b1b16 48%,#0c0d0b 100%);opacity:1;visibility:visible;transition:opacity .2s ease,visibility .2s ease}
+.launch-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.launch-inner{display:flex;flex-direction:column;align-items:center;gap:13px;transform:translateY(0);animation:launchRise .85s cubic-bezier(.2,.8,.2,1) both}
+.launch-mark{display:grid;place-items:center;width:68px;height:68px;border:1px solid #c7ad7d;border-radius:22px;background:linear-gradient(145deg,#3a3529,#171813);color:var(--gold);font-size:30px;box-shadow:0 15px 50px #0008,0 0 35px #e9d4aa16}
+.launch-word{font-size:clamp(28px,8vw,38px);font-weight:800;letter-spacing:.32em;padding-left:.32em;color:#f3ead8}
+.launch-tag{font-size:9px;letter-spacing:.27em;color:#b8a887}
+.launch-track{width:112px;height:2px;margin-top:20px;background:#ffffff18;border-radius:9px;overflow:hidden}
+.launch-track span{display:block;width:42%;height:100%;border-radius:9px;background:var(--gold);animation:launchLoad 1.15s ease-in-out infinite}
+@keyframes launchRise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes launchLoad{from{transform:translateX(-120%)}to{transform:translateX(270%)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}.launch-screen{display:none}}
+.bottom-dock{position:fixed;z-index:1000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px;border:1px solid #e9d4aa30;border-radius:22px;background:rgba(24,25,20,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 14px 45px #0009}
+.bottom-dock button{min-height:48px;border:0;background:transparent;border-radius:15px;color:#a99d86;font-size:9px;letter-spacing:.12em;padding:8px 4px}
+.bottom-dock button.active{background:linear-gradient(145deg,#ead8b5,#c7ad7d)!important;color:#211f18!important;box-shadow:0 4px 16px #0004}
+.bottom-dock button span{display:block;font-size:16px;line-height:1.2;margin-bottom:3px}
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(5,6,5,.94);display:grid;place-items:center;padding:22px;backdrop-filter:blur(14px)}
+.lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 70px #000}
+.lightbox-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:44px;height:44px;border-radius:50%;font-size:18px;padding:0}
+.lightbox-caption{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:20px;right:20px;text-align:center;color:#e9d4aa;font-size:10px;letter-spacing:.18em}
+.toast{position:fixed;z-index:2500;left:50%;bottom:94px;transform:translate(-50%,12px);padding:12px 18px;border:1px solid #e9d4aa44;border-radius:999px;background:rgba(35,35,28,.96);color:var(--ink);font-size:11px;box-shadow:0 10px 35px #0008;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:calc(100% - 36px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.bottom-dock{bottom:20px}}
+
+/* SNAPMINT Nothing × Apple visual refresh */
+:root{color-scheme:dark;--bg:#08090b;--panel:#15171b;--panel2:#202329;--ink:#f5f6f7;--muted:#969ba4;--line:rgba(255,255,255,.11);--gold:#f5f6f7;--gold2:#e04444;--shadow:0 22px 65px rgba(0,0,0,.42)}
+body{background:radial-gradient(ellipse at 50% -20%,#34383f 0%,#17191d 34%,#08090b 76%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.015em}
+header{padding-top:28px}
+.brand-mark,.launch-mark{border:1px solid #ffffff28;border-radius:17px;background:linear-gradient(145deg,#30343b,#15171b);color:#f4f5f6;box-shadow:0 10px 32px #0007}
+h1{letter-spacing:.22em;font-weight:780}
+header p,.launch-tag{color:#a5aab2;letter-spacing:.22em}
+.panel,.camera{background:linear-gradient(145deg,rgba(31,34,40,.94),rgba(17,19,23,.97));border:1px solid rgba(255,255,255,.1);border-radius:28px;box-shadow:0 18px 55px #0006;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.section-kicker{color:#f05b5b;letter-spacing:.19em}
+button{background:linear-gradient(180deg,#30343b,#22252b);color:#f5f6f7;border:1px solid #ffffff1c;border-radius:15px;letter-spacing:.07em}
+button:hover{border-color:#e65a5a;background:linear-gradient(180deg,#3a3e46,#282b31)}
+button.active,.filters button.active{background:#f4f5f6!important;color:#101114!important;border-color:#f4f5f6!important}
+input{background:#0e1013;border:1px solid #ffffff1b;border-radius:16px;color:#f5f6f7}
+input:focus{border-color:#e65a5a;box-shadow:0 0 0 3px #e65a5a20}
+input::placeholder{color:#747b85}
+.screen{border:1px solid #ffffff1c;border-radius:22px}
+.shutter{background:#f4f5f6;border:6px solid #aeb2b8;box-shadow:0 0 0 5px #ffffff12,0 7px 20px #0008}
+.shutter:after{background:#17191d;border-color:#555b64}
+.counter span{color:#f4f5f6}
+.roll-track span{background:linear-gradient(90deg,#e04444,#ff8585)}
+.status{color:#ff8585}
+.passcode{color:#ff8585}
+.passrow{background:#101216;border:1px solid #ffffff17;border-radius:16px}
+.photo img{border-radius:8px;box-shadow:0 12px 28px #0008}
+.photo-caption{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#aeb3bb;letter-spacing:.04em}
+.bottom-dock{background:rgba(19,21,25,.82);border:1px solid #ffffff20;border-radius:24px;box-shadow:0 16px 50px #000a}
+.bottom-dock button{border-radius:17px;color:#aeb3bb}
+.bottom-dock button.active{background:#f4f5f6!important;color:#111318!important;box-shadow:0 4px 18px #0005}
+.launch-screen{background:radial-gradient(ellipse at 50% 42%,#34383f 0%,#17191d 48%,#08090b 100%)}
+.launch-word{letter-spacing:.27em}
+.launch-track span{background:#e04444}
+.toast{background:rgba(25,27,32,.97);border:1px solid #ffffff24;color:#f5f6f7}
+.lightbox{background:rgba(4,5,7,.96)}
+#partyInfo>p{color:#d7d9dd}
+footer{color:#777e88;letter-spacing:.2em}
+@media(prefers-reduced-motion:no-preference){button,.panel,.camera{transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}.panel:hover,.camera:hover{border-color:#ffffff20}}
+
+
+/* PWA install experience */
+.install-card{display:none;position:relative;overflow:hidden;margin:0 auto 14px;width:min(100% - 24px,560px);padding:17px;border:1px solid #ffffff20;border-radius:24px;background:linear-gradient(135deg,#252a31,#14171c 72%);box-shadow:0 16px 44px #0007;text-align:left}
+.install-card.visible{display:block;animation:installIn .42s cubic-bezier(.2,.8,.2,1) both}
+.install-card:before{content:"";position:absolute;width:150px;height:150px;right:-65px;top:-75px;border-radius:50%;background:radial-gradient(circle,#e0444430,transparent 70%);pointer-events:none}
+.install-top{display:flex;align-items:center;gap:12px}
+.install-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#f8f9fa,#bfc5cc);color:#17191d;font-size:23px;box-shadow:0 7px 20px #0005}
+.install-copy{min-width:0;flex:1}
+.install-title{font-size:13px;font-weight:800;letter-spacing:.06em;color:#f5f6f7}
+.install-sub{font-size:10px;color:#aeb3bb;line-height:1.5;margin-top:4px}
+.install-actions{display:flex;gap:8px;margin-top:14px}
+.install-actions button{flex:1}
+.install-actions .install-later{flex:0 0 auto;background:transparent;color:#aeb3bb}
+.install-help{display:none;color:#c2c6cd;font-size:10px;line-height:1.7;margin:12px 2px 0}
+.install-help.visible{display:block}
+@keyframes installIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.launch-mark{position:relative;isolation:isolate;animation:launchMarkIn .7s cubic-bezier(.2,.8,.2,1) both}
+.launch-mark:before,.launch-mark:after{content:"";position:absolute;inset:-8px;border:1px solid #ffffff20;border-radius:23px;animation:launchPulse 2s ease-out infinite;z-index:-1}
+.launch-mark:after{animation-delay:1s}
+.launch-mark{font-size:0!important}
+.launch-mark:before{background:linear-gradient(145deg,#f5f6f7,#aeb4bc);box-shadow:inset 0 -8px 18px #0002}
+.launch-mark .launch-lens{width:27px;height:27px;border:5px solid #272b31;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#737d88 24%,#20242a 68%);box-shadow:0 0 0 3px #59616b}
+.launch-mark .launch-flash{position:absolute;top:14px;right:14px;width:7px;height:7px;border-radius:50%;background:#e04444;box-shadow:0 0 12px #e04444}
+.launch-word{animation:launchTextIn .7s .12s both}
+.launch-tag{animation:launchTextIn .7s .2s both}
+.launch-track{animation:launchTextIn .7s .28s both}
+@keyframes launchMarkIn{from{opacity:0;transform:translateY(8px) scale(.82) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes launchPulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.28);opacity:0}}
+@keyframes launchTextIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.install-card.visible,.launch-mark,.launch-word,.launch-tag,.launch-track,.launch-mark:before,.launch-mark:after{animation:none!important}}
+
+</style>
+</head>
+<body>
+<div class="launch-screen" id="launchScreen" aria-label="SNAPMINT loading">
+  <div class="launch-inner">
+    <div class="launch-mark" aria-hidden="true"><span class="launch-lens"></span><span class="launch-flash"></span></div>
+    <div class="launch-word">SNAPMINT</div>
+    <div class="launch-tag">LITTLE MOMENTS. FOREVER.</div>
+    <div class="launch-track"><span></span></div>
+  </div>
+</div>
+
+<section class="install-card" id="installCard" aria-label="Install SNAPMINT">
+  <div class="install-top">
+    <div class="install-icon" aria-hidden="true">◉</div>
+    <div class="install-copy">
+      <div class="install-title">TAKE SNAPMINT WITH YOU</div>
+      <div class="install-sub">Install the app for a clean, full-screen camera experience.</div>
+    </div>
+  </div>
+  <div class="install-actions">
+    <button id="installApp" class="active" type="button">INSTALL SNAPMINT</button>
+    <button id="installLater" class="install-later" type="button" aria-label="Dismiss install card">NOT NOW</button>
+  </div>
+  <div class="install-help" id="installHelp">To install: tap your browser menu, choose <strong>Add to Home screen</strong>, then confirm. On iPhone, use Share → Add to Home Screen.</div>
+</section>
+
+<header><div class="brand-mark" aria-hidden="true">✳</div><h1>SNAPMINT</h1><p>YOUR POCKET FILM CAMERA</p></header>
+<main>
+  <section class="camera" id="cameraSection">
+    <p class="section-kicker">01 / The camera</p>
+    <div class="screen">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="preview"></canvas>
+      <div class="stamp" id="stamp">SNAPMINT • 2026</div>
+      <div class="grid-overlay hidden" id="gridOverlay"></div>
+      <div class="countdown hidden" id="countdown"></div>
+    </div>
+    <div class="status" id="cameraStatus" role="status">Camera is waiting to start.</div>
+    <div class="controls">
+      <button id="startCamera">START CAMERA</button>
+      <button id="switch">FLIP CAMERA</button><button id="roll">NEW ROLL</button><button id="timerMode">TIMER: OFF</button><button id="gridMode">GRID: OFF</button>
+    </div>
+    <div class="counter">FRAME <span id="count">00</span> / 25</div>
+    <div class="roll-track" aria-label="Film roll progress"><span id="rollProgress"></span></div>
+    <div class="filters">
+      <button class="active" data-filter="none">Original</button>
+      <button data-filter="sepia(0.65)">Vintage</button>
+      <button data-filter="sepia(0.25) saturate(1.5)">Warm</button>
+      <button data-filter="grayscale(1)">Mono</button>
+      <button data-filter="contrast(.8) brightness(1.15)">Faded</button>
+      <button data-filter="ticket">Boarding Pass</button>
+      <button data-filter="polaroid">Polaroid</button>
+    </div>
+    <div class="controls"><button class="shutter" id="capture" aria-label="Take photo"></button></div>
+    <div class="controls"><button id="download" disabled>SAVE PHOTO</button><button id="sharePhoto" disabled>ADD TO PARTY ALBUM</button></div>
+    <p class="small">Your personal camera roll is stored on this device. Party uploads are shared with party members.</p>
+  </section>
+
+  <section class="panel" id="partySection">
+    <p class="section-kicker">02 / Shared memories</p>
+    <h2>SNAPMINT PARTIES</h2>
+    <p class="small">Create a private event or join friends with an invite code. Up to 100 members per party · 25 shared photos on standard access.</p>
+    <div class="controls"><button id="createTab" class="active">CREATE PARTY</button><button id="joinTab">JOIN PARTY</button></div>
+    <div id="createPane">
+      <input id="partyName" maxlength="60" placeholder="Party name">
+      <button id="createParty">CREATE PRIVATE PARTY</button>
+    </div>
+    <div id="joinPane" class="hidden">
+      <input id="inviteCode" maxlength="20" placeholder="INVITE CODE">
+      <input id="displayName" maxlength="30" placeholder="Your display name">
+      <button id="joinParty">JOIN PARTY</button>
+    </div>
+    <div id="partyInfo" class="hidden">
+      <hr>
+      <p class="small">CURRENT PARTY</p>
+      <h2 id="currentPartyName">—</h2>
+      <p>INVITE CODE: <strong id="currentInvite">—</strong></p>
+      <div class="controls"><button id="copyInvite">COPY INVITE CODE</button><button id="refreshAlbum">REFRESH ALBUM</button><button id="leaveParty">LEAVE VIEW</button></div>
+      <div class="photo-limit" aria-live="polite"><div class="photo-limit-top"><span>SHARED PHOTO LIMIT</span><strong id="photoLimitCount">Checking…</strong></div><div class="photo-limit-track"><span id="photoLimitBar"></span></div><p class="small" id="photoLimitHint">Standard parties can share up to 25 photos.</p></div>
+      <div id="album" class="album"></div>
+    </div>
+    <div id="partyStatus" class="status" role="status"></div>
+  </section>
+
+  <section class="panel" id="passesPanel">
+    <p class="section-kicker">03 / Photo access</p>
+    <h2>SNAPMINT PASSES</h2>
+    <p class="small" id="entitlementStatus">Open Passes to check your photo access. No sign-in is needed just to start SNAPMINT.</p>
+    <button id="checkOwnerAccess" type="button">CHECK ACCESS & OWNER TOOLS</button>
+    <input id="redeemCode" maxlength="40" placeholder="ENTER ADMIN PASS CODE">
+    <button id="redeemPass">REDEEM ADMIN PASS</button>
+    <div id="passStatus" class="status" role="status"></div>
+  </section>
+
+  <section class="panel hidden" id="adminPanel">
+    <p class="section-kicker">Private tools</p>
+    <h2>OWNER CONTROL ROOM</h2>
+    <p class="small">Generate one-time passes, review redemptions and revoke access.</p>
+    <button id="createPass">GENERATE ADMIN PASS</button>
+    <div id="newPass" class="passcode"></div>
+    <div class="controls"><button id="copyPass" disabled>COPY PASS</button><button id="refreshPasses">REFRESH PASSES</button></div>
+    <div id="passList" class="passlist"></div>
+    <div id="adminStatus" class="status" role="status"></div>
+  </section>
+
+  <div id="appStatus" class="status" role="status">SNAPMINT is ready. Start the camera or open Parties.</div>
+</main>
+<nav class="bottom-dock" aria-label="Main navigation">
+  <button class="active" data-go="cameraSection"><span>◉</span>CAMERA</button>
+  <button data-go="partySection"><span>▧</span>PARTIES</button>
+  <button data-go="passesPanel"><span>✳</span>PASSES</button>
+</nav>
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+  <button class="lightbox-close" id="closeLightbox" aria-label="Close photo">×</button>
+  <img id="lightboxImage" alt="Selected SNAPMINT memory">
+  <div class="lightbox-caption" id="lightboxCaption">SNAPMINT MEMORY</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>SNAPMINT • 25 SHARED PHOTOS ON STANDARD ACCESS</footer>
+
+<script>
+// Reveal the app shell immediately; optional services load afterwards.
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.getElementById("launchScreen")?.classList.add("is-leaving");
+}));
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+(() => {
+  "use strict";
+
+  // SNAPMINT public client configuration. Never put a secret/service-role key here.
+  const SUPABASE_URL = "https://rlimchondwubnmamsbmx.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_itIEyYhS-FQCjKMrtpNGrQ_67K8Xay_";
+  const BUCKET = "snap-mint";
+  let supabase = null;
+  let supabaseLoadPromise = null;
+  async function getSupabase() {
+    if (supabase) return supabase;
+    if (!supabaseLoadPromise) {
+      supabaseLoadPromise = new Promise((resolve, reject) => {
+        if (window.supabase?.createClient) return resolve();
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Backend library couldn't load. Check your internet connection."));
+        document.head.appendChild(script);
+      }).then(() => {
+        if (!window.supabase?.createClient) throw new Error("Backend library is unavailable. Please reload.");
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        return supabase;
+      }).catch(error => { supabaseLoadPromise = null; throw error; });
+    }
+    return supabaseLoadPromise;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const video = $("video"), canvas = $("preview"), ctx = canvas.getContext("2d");
+  const count = $("count"), stamp = $("stamp");
+  let facing = "environment", stream = null, filter = "none", lastPhotoBlob = null, selfTimer = 0;
+  let shots = Math.min(25, Math.max(0, Number(localStorage.getItem("snapmintShots") || 0)));
+  let currentParty = null, currentInvite = null, currentPartyName = null;
+  count.textContent = String(shots).padStart(2,"0");
+  $("rollProgress").style.width = Math.min(100, shots / 25 * 100) + "%";
+
+  function status(message, target="appStatus") { $(target).textContent = message; }
+  let toastTimer;
+  function showToast(message) { const el=$("toast"); if(!el)return; el.textContent=message; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2300); }
+  function openLightbox(src, caption) { $("lightboxImage").src=src; $("lightboxCaption").textContent=caption||"SNAPMINT MEMORY"; $("lightbox").classList.remove("hidden"); }
+  function closeLightbox() { $("lightbox").classList.add("hidden"); $("lightboxImage").removeAttribute("src"); }
+  $("closeLightbox").onclick=closeLightbox;
+  $("lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox();});
+  document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>{const target=$(btn.dataset.go);target?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("active",b===btn));}));
+  const navObserver = new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("active",b.dataset.go===visible.target.id));},{rootMargin:"-25% 0px -55% 0px",threshold:[0,.15,.35,.6]});
+  [$("cameraSection"),$("partySection"),$("passesPanel")].forEach(section=>navObserver.observe(section));
+  function safeName(s) { return String(s || "").replace(/[<>&"]/g, ""); }
+
+  async function startCamera() {
+    const cameraStatus = $("cameraStatus");
+    const startButton = $("startCamera");
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = "Camera access needs Chrome and a secure HTTPS page. Open the GitHub Pages https:// link, not a local file or preview.";
+      return;
+    }
+    startButton.disabled = true;
+    startButton.textContent = "CONNECTING…";
+    cameraStatus.textContent = "Waking up camera…";
+    // Prepare inline muted playback before requesting the device.
+    video.autoplay = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    try {
+      // A moderate preview size starts more reliably on mobile than asking
+      // the browser to initialise the camera at its highest available size.
+      const quickVideo = {
+        facingMode:{ideal:facing},
+        width:{ideal:1280},
+        height:{ideal:720},
+        frameRate:{ideal:24,max:30}
+      };
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({video:quickVideo,audio:false});
+      } catch (firstError) {
+        // Fall back to the browser's simplest camera request on devices that
+        // don't support one of the optional preview constraints.
+        if (["OverconstrainedError","NotFoundError","TypeError"].includes(firstError.name)) {
+          stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+        } else {
+          throw firstError;
+        }
+      }
+      video.srcObject = stream;
+      await video.play();
+      cameraStatus.textContent = "Camera ready. You're all set.";
+      startButton.textContent = "CAMERA ON";
+      startButton.disabled = true;
+      video.style.display = "block";
+    } catch (e) {
+      startButton.disabled = false;
+      startButton.textContent = "TAP TO START CAMERA";
+      const messages = {
+        NotAllowedError: "Camera permission is blocked. In Chrome, tap the site icon beside the address → Permissions → Camera → Allow, then reload.",
+        NotFoundError: "No camera was found on this device.",
+        NotReadableError: "The camera is busy in another app. Close other camera apps and try again.",
+        SecurityError: "Camera access is blocked by browser security. Open the HTTPS site in Chrome.",
+        AbortError: "The camera did not start. Tap Start Camera to try again."
+      };
+      cameraStatus.textContent = messages[e.name] || ("Camera error: " + (e.message || e.name || "Unknown error") + ". Check Chrome camera permission and try again.");
+      console.error("SNAPMINT camera error:", e);
+    }
+  }
+
+  $("startCamera").onclick = startCamera;
+  $("switch").onclick = () => {
+    facing = facing === "environment" ? "user" : "environment";
+    startCamera();
+  };
+
+  $("roll").onclick = () => {
+    shots = 0;
+    localStorage.setItem("snapmintShots","0");
+    count.textContent = "00";
+    $("rollProgress").style.width = "0%";
+    lastPhotoBlob = null;
+    canvas.style.display = "none";
+    video.style.display = "block";
+    $("download").disabled = true;
+    $("sharePhoto").disabled = true;
+    stamp.textContent = "SNAPMINT • NEW ROLL";
+  };
+
+  document.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.onclick = () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      video.style.filter = (filter === "ticket" || filter === "polaroid") ? "none" : filter;
+    };
+  });
+
+  function drawTicket(photoCtx, w, h) {
+    // A decorative boarding-pass-style footer baked into the captured image.
+    const top = h - 238;
+    photoCtx.save();
+    photoCtx.fillStyle = "#f3ead8";
+    photoCtx.fillRect(0, top, w, 238);
+    photoCtx.fillStyle = "#25251f";
+    photoCtx.fillRect(0, top, w, 5);
+    photoCtx.fillStyle = "#9a835a";
+    photoCtx.font = "bold 22px Arial";
+    photoCtx.fillText("SNAPMINT  /  MEMORY AIR", 34, top + 42);
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.font = "bold 44px Arial";
+    photoCtx.fillText("GOOD TIMES", 34, top + 105);
+    photoCtx.font = "17px Arial";
+    photoCtx.fillStyle = "#71664f";
+    photoCtx.fillText("FROM  YOUR CAMERA  →  FOREVER", 36, top + 137);
+    photoCtx.setLineDash([9, 8]);
+    photoCtx.strokeStyle = "#a99a7c";
+    photoCtx.lineWidth = 2;
+    photoCtx.beginPath(); photoCtx.moveTo(30, top + 158); photoCtx.lineTo(w - 30, top + 158); photoCtx.stroke();
+    photoCtx.setLineDash([]);
+    photoCtx.font = "bold 16px Arial";
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.fillText("DATE", 36, top + 190);
+    photoCtx.fillText("SEAT", 260, top + 190);
+    photoCtx.fillText("ROLL", 440, top + 190);
+    photoCtx.font = "18px Arial";
+    photoCtx.fillText(new Date().toLocaleDateString(), 36, top + 218);
+    photoCtx.fillText("WINDOW", 260, top + 218);
+    photoCtx.fillText(String(shots + 1).padStart(2, "0") + " / 25", 440, top + 218);
+    // Small decorative barcode, not a scannable code.
+    let bx = w - 142;
+    for (let i = 0; i < 18; i++) {
+      const bw = (i % 3 === 0) ? 5 : 2;
+      photoCtx.fillRect(bx, top + 28, bw, 82);
+      bx += bw + 3;
+    }
+    photoCtx.restore();
+  }
+
+  function drawPolaroid(photoCtx, w, h) {
+    // Preserve the captured frame, then print it inside a classic instant-film border.
+    const source = document.createElement("canvas");
+    source.width = w; source.height = h;
+    source.getContext("2d").drawImage(canvas, 0, 0);
+
+    photoCtx.save();
+    photoCtx.filter = "none";
+    photoCtx.fillStyle = "#f4f0e7";
+    photoCtx.fillRect(0, 0, w, h);
+
+    // Square image window with a generous caption area below.
+    const inset = 42, photoSize = 816;
+    photoCtx.drawImage(source, 0, 192, w, 816, inset, inset, photoSize, photoSize);
+
+    photoCtx.fillStyle = "#28271f";
+    photoCtx.textAlign = "center";
+    photoCtx.font = "italic 43px Georgia, serif";
+    photoCtx.fillText("A little moment", w / 2, 1002);
+    photoCtx.fillStyle = "#817866";
+    photoCtx.font = "17px Arial, sans-serif";
+    photoCtx.fillText("SNAPMINT  •  " + new Date().toLocaleDateString(), w / 2, 1055);
+
+    photoCtx.strokeStyle = "rgba(80,68,48,.16)";
+    photoCtx.lineWidth = 2;
+    photoCtx.strokeRect(1, 1, w - 2, h - 2);
+    photoCtx.restore();
+  }
+
+  $("timerMode").onclick = () => {
+    selfTimer = selfTimer === 0 ? 3 : selfTimer === 3 ? 10 : 0;
+    $("timerMode").textContent = "TIMER: " + (selfTimer ? selfTimer + "S" : "OFF");
+  };
+  $("gridMode").onclick = () => {
+    const overlay = $("gridOverlay");
+    const enabled = overlay.classList.toggle("hidden") === false;
+    $("gridMode").textContent = "GRID: " + (enabled ? "ON" : "OFF");
+  };
+
+  // Fill the portrait print area without stretching the camera frame.
+  // This center-crops the source to the print aspect ratio, matching object-fit: cover.
+  function drawVideoCover(targetCtx, source, width, height) {
+    const sourceWidth = source.videoWidth || source.width;
+    const sourceHeight = source.videoHeight || source.height;
+    if (!sourceWidth || !sourceHeight) return;
+    const targetRatio = width / height;
+    const sourceRatio = sourceWidth / sourceHeight;
+    let sx = 0, sy = 0, sw = sourceWidth, sh = sourceHeight;
+    if (sourceRatio > targetRatio) {
+      sw = sourceHeight * targetRatio;
+      sx = (sourceWidth - sw) / 2;
+    } else {
+      sh = sourceWidth / targetRatio;
+      sy = (sourceHeight - sh) / 2;
+    }
+    targetCtx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
+  }
+
+  $("capture").onclick = async () => {
+    if (!stream || !video.videoWidth) { status("Wait for the camera to start."); return; }
+    if (shots >= 25) { status("Your film roll is full. Start a new roll."); return; }
+    const shutter = $("capture");
+    shutter.disabled = true;
+    if (navigator.vibrate) navigator.vibrate(18);
+    if (selfTimer) {
+      for (let n = selfTimer; n > 0; n--) {
+        $("countdown").textContent = String(n);
+        $("countdown").classList.remove("hidden");
+        status("Photo in " + n + "…");
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      $("countdown").classList.add("hidden");
+    }
+    const w = 900, h = 1200;
+    canvas.width = w; canvas.height = h;
+    ctx.save();
+    if (facing === "user") { ctx.translate(w,0); ctx.scale(-1,1); }
+    ctx.filter = (filter === "ticket" || filter === "polaroid") ? "none" : filter;
+    drawVideoCover(ctx, video, w, h);
+    ctx.restore();
+    ctx.filter = "none";
+    if (filter === "ticket") drawTicket(ctx,w,h);
+    if (filter === "polaroid") drawPolaroid(ctx,w,h);
+    lastPhotoBlob = null;
+    canvas.toBlob(blob => {
+      lastPhotoBlob = blob;
+      $("download").disabled = !blob;
+      $("sharePhoto").disabled = !blob || !currentParty;
+    }, "image/jpeg", .9);
+    canvas.style.display = "block";
+    video.style.display = "none";
+    shots++;
+    localStorage.setItem("snapmintShots",String(shots));
+    count.textContent = String(shots).padStart(2,"0");
+    $("rollProgress").style.width = Math.min(100, shots / 25 * 100) + "%";
+    stamp.textContent = "SNAPMINT • " + new Date().toLocaleDateString();
+    showToast("Photo developed • " + shots + " / 25 frames");
+    shutter.disabled = false;
+  };
+
+  $("download").onclick = () => {
+    if (!lastPhotoBlob) return;
+    const url = URL.createObjectURL(lastPhotoBlob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "snapmint-" + Date.now() + ".jpg";
+    a.click(); URL.revokeObjectURL(url);
+  };
+
+  function showPartyTab(which) {
+    const create = which === "create";
+    $("createPane").classList.toggle("hidden",!create);
+    $("joinPane").classList.toggle("hidden",create);
+    $("createTab").classList.toggle("active",create);
+    $("joinTab").classList.toggle("active",!create);
+  }
+  $("createTab").onclick = () => showPartyTab("create");
+  $("joinTab").onclick = () => showPartyTab("join");
+
+  async function ensureUser() {
+    await getSupabase();
+    let {data,error} = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      const result = await supabase.auth.signInAnonymously();
+      if (result.error) throw result.error;
+      data = {session:result.data.session};
+    }
+    return data.session.user;
+  }
+
+  let latestPassCode = null;
+
+  async function refreshPassAccess() {
+    await ensureUser();
+    const {data:unlimited,error} = await supabase.rpc("has_unlimited_photos");
+    if (error) throw error;
+    $("entitlementStatus").textContent = unlimited
+      ? "UNLIMITED PHOTO ACCESS ACTIVE"
+      : "Standard access: up to 25 shared party photos. Redeem an owner-issued pass for unlimited uploads.";
+    const {data:isAdmin,error:adminError} = await supabase.rpc("is_snapmint_admin");
+    if (adminError) throw adminError;
+    $("adminPanel").classList.toggle("hidden", !isAdmin);
+    if (isAdmin) await loadAdminPasses();
+  }
+
+  $("checkOwnerAccess").onclick = async () => {
+    const button = $("checkOwnerAccess");
+    button.disabled = true;
+    button.textContent = "CHECKING…";
+    status("Checking your secure owner permissions…", "passStatus");
+    try {
+      await refreshPassAccess();
+      status("Access checked. Owner tools appear here only for an authorised admin account.", "passStatus");
+    } catch (e) {
+      status("Access check failed: " + (e.message || "Check your connection and try again."), "passStatus");
+    } finally {
+      button.disabled = false;
+      button.textContent = "CHECK ACCESS & OWNER TOOLS";
+    }
+  };
+
+  $("redeemPass").onclick = async () => {
+    const code = $("redeemCode").value.trim();
+    if (!code) { status("Enter an Admin Pass code.","passStatus"); return; }
+    $("redeemPass").disabled = true;
+    try {
+      await ensureUser();
+      const {error} = await supabase.rpc("redeem_admin_pass",{p_code:code});
+      if (error) throw error;
+      $("redeemCode").value = "";
+      status("Pass redeemed. Unlimited photo access is now active.","passStatus");
+      await refreshPassAccess();
+    } catch(e) { status("Could not redeem pass: " + (e.message || "Try again."),"passStatus"); }
+    finally { $("redeemPass").disabled = false; }
+  };
+
+  $("createPass").onclick = async () => {
+    $("createPass").disabled = true;
+    try {
+      await ensureUser();
+      const {data,error} = await supabase.rpc("create_admin_pass");
+      if (error) throw error;
+      latestPassCode = data;
+      $("newPass").textContent = data;
+      $("copyPass").disabled = false;
+      status("Pass created. Copy it now; the full code is shown only once.","adminStatus");
+      await loadAdminPasses();
+    } catch(e) { status("Could not create pass: " + (e.message || "Owner access required."),"adminStatus"); }
+    finally { $("createPass").disabled = false; }
+  };
+
+  $("copyPass").onclick = async () => {
+    if (!latestPassCode) return;
+    try { await navigator.clipboard.writeText(latestPassCode); status("Pass copied.","adminStatus"); }
+    catch { status("Copy unavailable. Select and copy the pass above.","adminStatus"); }
+  };
+
+  async function loadAdminPasses() {
+    const {data,error} = await supabase.rpc("list_admin_passes");
+    if (error) throw error;
+    const list = $("passList");
+    list.replaceChildren();
+    if (!data?.length) { list.textContent = "No passes generated yet."; return; }
+    for (const pass of data) {
+      const row = document.createElement("div"); row.className = "passrow";
+      const state = document.createElement("div");
+      state.textContent = (pass.active ? "ACTIVE" : "REVOKED") + " • " + new Date(pass.created_at).toLocaleString();
+      const redeemed = document.createElement("div");
+      redeemed.textContent = pass.redeemed_by ? "Redeemed by account: " + pass.redeemed_by : "Not yet redeemed";
+      row.append(state,redeemed);
+      if (pass.active) {
+        const revoke = document.createElement("button"); revoke.textContent = "REVOKE PASS";
+        revoke.onclick = async () => {
+          revoke.disabled = true;
+          try {
+            const {error:revokeError} = await supabase.rpc("revoke_admin_pass",{p_pass_id:pass.pass_id});
+            if (revokeError) throw revokeError;
+            status("Pass revoked.","adminStatus");
+            await loadAdminPasses();
+            await refreshPassAccess();
+          } catch(e) { status("Could not revoke pass: " + (e.message || "Try again."),"adminStatus"); revoke.disabled = false; }
+        };
+        row.appendChild(revoke);
+      }
+      list.appendChild(row);
+    }
+  }
+
+  $("refreshPasses").onclick = async () => {
+    try { await ensureUser(); await loadAdminPasses(); status("Pass list refreshed.","adminStatus"); }
+    catch(e) { status("Could not load passes: " + (e.message || "Try again."),"adminStatus"); }
+  };
+
+  async function showParty(partyId, inviteCode, name) {
+    currentParty = partyId;
+    currentInvite = inviteCode || null;
+    currentPartyName = name || "SNAPMINT PARTY";
+    $("currentPartyName").textContent = safeName(currentPartyName);
+    $("currentInvite").textContent = currentInvite || "Hidden";
+    $("partyInfo").classList.remove("hidden");
+    $("sharePhoto").disabled = !lastPhotoBlob;
+    await loadAlbum();
+  }
+
+  $("createParty").onclick = async () => {
+    const name = $("partyName").value.trim();
+    if (!name) { status("Enter a party name.","partyStatus"); return; }
+    $("createParty").disabled = true;
+    try {
+      await ensureUser();
+      const {data,error} = await supabase.rpc("create_party",{p_name:name});
+      if (error) throw error;
+      const {data:party,error:readError} = await supabase.from("parties").select("id,name,invite_code").eq("id",data).single();
+      if (readError) throw readError;
+      await showParty(party.id,party.invite_code,party.name);
+      status("Party created! Share the invite code with your friends.","partyStatus");
+    } catch (e) {
+      status("Could not create party: " + (e.message || "Check your connection."),"partyStatus");
+    } finally { $("createParty").disabled = false; }
+  };
+
+  $("joinParty").onclick = async () => {
+    const code = $("inviteCode").value.trim();
+    const displayName = $("displayName").value.trim();
+    if (!code || !displayName) { status("Enter the invite code and your display name.","partyStatus"); return; }
+    $("joinParty").disabled = true;
+    try {
+      await ensureUser();
+      const {data,error} = await supabase.rpc("join_party",{p_code:code,p_display_name:displayName});
+      if (error) throw error;
+      const {data:party,error:readError} = await supabase.from("parties").select("id,name,invite_code").eq("id",data).single();
+      if (readError) throw readError;
+      await showParty(party.id,party.invite_code,party.name);
+      status("You're in! Welcome to the party.","partyStatus");
+    } catch (e) {
+      status("Could not join party: " + (e.message || "Check the invite code."),"partyStatus");
+    } finally { $("joinParty").disabled = false; }
+  };
+
+  async function loadAlbum() {
+    if (!currentParty) return;
+    const album = $("album");
+    album.textContent = "Loading memories…";
+    const [{count:totalCount,error:totalError},{data:unlimited,error:accessError}] = await Promise.all([
+      supabase.from("photos").select("id",{count:"exact",head:true}).eq("party_id",currentParty),
+      supabase.rpc("has_unlimited_photos")
+    ]);
+    if (totalError) { status("Photo count could not load: " + totalError.message,"partyStatus"); return; }
+    if (accessError) { status("Photo access could not be checked: " + accessError.message,"partyStatus"); return; }
+    const used = totalCount || 0;
+    $("photoLimitCount").textContent = unlimited ? used + " PHOTOS · UNLIMITED" : used + " / 25";
+    $("photoLimitBar").style.width = unlimited ? "100%" : Math.min(100,used/25*100) + "%";
+    $("photoLimitHint").textContent = unlimited ? "Unlimited photo access is active for this account." : (used >= 25 ? "This party is full. An owner-issued pass is needed for more uploads." : (25-used) + " shared photo" + (25-used === 1 ? "" : "s") + " remaining in this party.");
+    const {data:photos,error} = await supabase.from("photos")
+      .select("id,storage_path,created_at").eq("party_id",currentParty)
+      .order("created_at",{ascending:false}).limit(25);
+    if (error) { status("Album couldn't load: " + error.message,"partyStatus"); return; }
+    if (!photos?.length) { album.textContent = "No party photos yet. Take one and add it to the album!"; return; }
+    // Sign all image URLs in one request instead of waiting for up to 25 requests in sequence.
+    const {data:signed,error:signError} = await supabase.storage.from(BUCKET)
+      .createSignedUrls(photos.map(photo => photo.storage_path),3600);
+    if (signError) { status("Album images couldn't load: " + signError.message,"partyStatus"); return; }
+    const fragment = document.createDocumentFragment();
+    photos.forEach((photo,index) => {
+      const signedUrl = signed?.[index]?.signedUrl;
+      if (!signedUrl) return;
+      const card = document.createElement("div"); card.className = "photo";
+      const img = document.createElement("img"); img.loading = "lazy"; img.decoding = "async"; img.alt = "Party memory"; img.src = signedUrl;
+      img.tabIndex = 0;
+      const captionText = "SNAPMINT • " + new Date(photo.created_at).toLocaleDateString();
+      const openMemory = () => openLightbox(signedUrl, captionText);
+      img.addEventListener("click", openMemory);
+      img.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMemory(); } });
+      const caption = document.createElement("div"); caption.className = "photo-caption";
+      caption.textContent = captionText;
+      card.append(img, caption); fragment.appendChild(card);
+    });
+    album.replaceChildren(fragment);
+  }
+
+  $("sharePhoto").onclick = async () => {
+    if (!currentParty || !lastPhotoBlob) return;
+    $("sharePhoto").disabled = true;
+    try {
+      const user = await ensureUser();
+      const {data:unlimited,error:accessError} = await supabase.rpc("has_unlimited_photos");
+      if (accessError) throw accessError;
+      if (!unlimited) {
+        const {count:photoCount,error:countError} = await supabase.from("photos")
+          .select("id",{count:"exact",head:true}).eq("party_id",currentParty);
+        if (countError) throw countError;
+        if ((photoCount || 0) >= 25) {
+          status("This party has reached the 25-photo standard limit. An owner-issued pass is needed for more uploads.","partyStatus");
+          return;
+        }
+      }
+      const filePath = currentParty + "/" + user.id + "/" + crypto.randomUUID() + ".jpg";
+      const {error:uploadError} = await supabase.storage.from(BUCKET)
+        .upload(filePath,lastPhotoBlob,{contentType:"image/jpeg",upsert:false});
+      if (uploadError) throw uploadError;
+      const {error:rowError} = await supabase.from("photos").insert({
+        party_id:currentParty,user_id:user.id,storage_path:filePath
+      });
+      if (rowError) {
+        await supabase.storage.from(BUCKET).remove([filePath]);
+        throw rowError;
+      }
+      status("Photo added to the shared party album!","partyStatus");
+      await loadAlbum();
+    } catch (e) {
+      status("Upload failed: " + (e.message || "Try again."),"partyStatus");
+    } finally { $("sharePhoto").disabled = !lastPhotoBlob || !currentParty; }
+  };
+
+  $("copyInvite").onclick = async () => {
+    if (!currentInvite) return;
+    try { await navigator.clipboard.writeText(currentInvite); status("Invite code copied!","partyStatus"); }
+    catch { status("Your invite code is: " + currentInvite,"partyStatus"); }
+  };
+  $("refreshAlbum").onclick = loadAlbum;
+  $("leaveParty").onclick = () => {
+    currentParty = null; currentInvite = null; currentPartyName = null;
+    $("partyInfo").classList.add("hidden"); $("album").innerHTML = "";
+    $("sharePhoto").disabled = true;
+    status("You left the party view. Your membership remains saved.","partyStatus");
+  };
+
+  // Keep initial launch offline-fast. Supabase and anonymous sign-in are loaded
+  // only when the user opens a backend feature (parties, passes, or sharing).
+  status("Ready. Start the camera or open Parties when you're ready.");
+  $("startCamera").textContent = "TAP TO START CAMERA";
+})();
+}, {once:true});
+</script>
+
+<script>
+// Register the PWA worker after the page is ready; never block camera startup.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .then(reg => {
+        reg.update().catch(() => {});
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (worker) worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              worker.postMessage("SKIP_WAITING");
+            }
+          });
+        });
+      })
+      .catch(err => console.warn("SNAPMINT offline setup unavailable:", err));
+  }, { once: true });
+}
+</script>
+
+<script>
+// Custom install prompt. It never blocks camera startup or app navigation.
+(() => {
+  const card = document.getElementById("installCard");
+  const installButton = document.getElementById("installApp");
+  const laterButton = document.getElementById("installLater");
+  const help = document.getElementById("installHelp");
+  if (!card || !installButton || !laterButton) return;
+  let installPrompt = null;
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  const showCard = () => {
+    if (!isStandalone()) card.classList.add("visible");
+  };
+  if (isStandalone()) {
+    card.remove();
+  } else {
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      showCard();
+      installButton.textContent = "INSTALL SNAPMINT";
+      help.classList.remove("visible");
+    });
+    // iOS does not expose beforeinstallprompt; show manual install steps.
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      showCard();
+      installButton.textContent = "HOW TO INSTALL";
+      help.classList.add("visible");
+    }
+  }
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) {
+      help.classList.toggle("visible");
+      return;
+    }
+    installButton.disabled = true;
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") card.classList.remove("visible");
+    } catch (error) {
+      console.warn("SNAPMINT install prompt:", error);
+    } finally {
+      installPrompt = null;
+      installButton.disabled = false;
+    }
+  });
+  laterButton.addEventListener("click", () => card.classList.remove("visible"));
+  window.addEventListener("appinstalled", () => {
+    card.classList.remove("visible");
+    installPrompt = null;
+  });
+})();
+</script>
+
+</body>
+</html>
